@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useClasses } from '@/hooks/useClasses';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
+import { useAuth } from '@/contexts/AuthContext';
 import { useClassSchedules, useCreateClassSchedule, useCreateParishEvent, useCreateScheduleException, useDeleteClassSchedule, useDeleteParishEvent, useParishEvents, useScheduleExceptions, useUpdateClassSchedule, useUpdateParishEvent } from '@/hooks/useSchedule';
 
 const WEEKDAYS = [
@@ -23,6 +24,8 @@ const WEEKDAYS = [
 const toTime = (value: string) => value.slice(0, 5);
 
 export default function Schedule() {
+  const { userRole } = useAuth();
+  const isAdmin = userRole === 'admin';
   const [view, setView] = useState<'week' | 'month'>('week');
   const [cursor, setCursor] = useState(new Date());
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -105,6 +108,7 @@ export default function Schedule() {
             <Tabs value={view} onValueChange={(value) => setView(value as 'week' | 'month')}>
               <TabsList><TabsTrigger value="week">Tuần</TabsTrigger><TabsTrigger value="month">Tháng</TabsTrigger></TabsList>
             </Tabs>
+            {isAdmin && (<>
             <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
               <DialogTrigger asChild><Button variant="outline" onClick={() => setEditingScheduleId(null)}><Plus className="mr-2 h-4 w-4" />Lịch chi đoàn</Button></DialogTrigger>
               <DialogContent>
@@ -134,6 +138,7 @@ export default function Schedule() {
                 <DialogFooter><Button variant="outline" onClick={() => setExceptionOpen(false)}>Hủy</Button><Button onClick={handleCreateException} disabled={createException.isPending}>{createException.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Lưu thay đổi</Button></DialogFooter>
               </DialogContent>
             </Dialog>
+            </>)}
           </div>
         </div>
 
@@ -157,11 +162,11 @@ export default function Schedule() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader><CardTitle className="text-base">Lịch định kỳ</CardTitle></CardHeader>
-            <CardContent>{schedules?.length ? <div className="space-y-2">{schedules.map(schedule => <div key={schedule.id} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{schedule.classes?.name}</p><p className="text-xs text-muted-foreground">{WEEKDAYS.find(day => day.value === schedule.weekday)?.label} · {toTime(schedule.start_time)} – {toTime(schedule.end_time)}</p></div><div className="flex shrink-0 gap-1"><Button variant="ghost" size="sm" onClick={() => { setEditingScheduleId(schedule.id); setScheduleForm({ class_id: schedule.class_id, weekday: String(schedule.weekday), start_time: toTime(schedule.start_time), end_time: toTime(schedule.end_time), note: schedule.note || '' }); setScheduleOpen(true); }}>Sửa</Button><Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => { if (window.confirm('Xóa lịch định kỳ này?')) deleteSchedule.mutate(schedule.id); }}>Xóa</Button></div></div>)}</div> : <p className="text-sm text-muted-foreground">Chưa có lịch định kỳ.</p>}</CardContent>
+            <CardContent>{schedules?.length ? <div className="space-y-2">{schedules.map(schedule => <div key={schedule.id} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{schedule.classes?.name}</p><p className="text-xs text-muted-foreground">{WEEKDAYS.find(day => day.value === schedule.weekday)?.label} · {toTime(schedule.start_time)} – {toTime(schedule.end_time)}</p></div>{isAdmin && <div className="flex shrink-0 gap-1"><Button variant="ghost" size="sm" onClick={() => { setEditingScheduleId(schedule.id); setScheduleForm({ class_id: schedule.class_id, weekday: String(schedule.weekday), start_time: toTime(schedule.start_time), end_time: toTime(schedule.end_time), note: schedule.note || '' }); setScheduleOpen(true); }}>Sửa</Button><Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => { if (window.confirm('Xóa lịch định kỳ này?')) deleteSchedule.mutate(schedule.id); }}>Xóa</Button></div>}</div>)}</div> : <p className="text-sm text-muted-foreground">Chưa có lịch định kỳ.</p>}</CardContent>
           </Card>
           <Card>
             <CardHeader><CardTitle className="text-base">Sự kiện chung</CardTitle></CardHeader>
-            <CardContent>{events?.length ? <div className="space-y-2">{events.map(event => <div key={event.id} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{event.title}</p><p className="text-xs text-muted-foreground">{format(new Date(`${event.event_date}T00:00:00`), 'dd/MM/yyyy')}{event.start_time && ` · ${toTime(event.start_time)}`}{event.location && ` · ${event.location}`}</p></div><div className="flex shrink-0 gap-1"><Button variant="ghost" size="sm" onClick={() => { setEditingEventId(event.id); setEventForm({ title: event.title, event_date: event.event_date, start_time: event.start_time ? toTime(event.start_time) : '', end_time: event.end_time ? toTime(event.end_time) : '', location: event.location || '', description: event.description || '' }); setEventOpen(true); }}>Sửa</Button><Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => { if (window.confirm('Xóa sự kiện này?')) deleteEvent.mutate(event.id); }}>Xóa</Button></div></div>)}</div> : <p className="text-sm text-muted-foreground">Chưa có sự kiện chung.</p>}</CardContent>
+            <CardContent>{events?.length ? <div className="space-y-2">{events.map(event => <div key={event.id} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{event.title}</p><p className="text-xs text-muted-foreground">{format(new Date(`${event.event_date}T00:00:00`), 'dd/MM/yyyy')}{event.start_time && ` · ${toTime(event.start_time)}`}{event.location && ` · ${event.location}`}</p></div>{isAdmin && <div className="flex shrink-0 gap-1"><Button variant="ghost" size="sm" onClick={() => { setEditingEventId(event.id); setEventForm({ title: event.title, event_date: event.event_date, start_time: event.start_time ? toTime(event.start_time) : '', end_time: event.end_time ? toTime(event.end_time) : '', location: event.location || '', description: event.description || '' }); setEventOpen(true); }}>Sửa</Button><Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => { if (window.confirm('Xóa sự kiện này?')) deleteEvent.mutate(event.id); }}>Xóa</Button></div>}</div>)}</div> : <p className="text-sm text-muted-foreground">Chưa có sự kiện chung.</p>}</CardContent>
           </Card>
         </div>
       </div>

@@ -40,7 +40,6 @@ import { useStudents, useCreateStudent, useUpdateStudent, useStudentEnrollments,
 import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
 import { useCatechists } from '@/hooks/useCatechists';
-import { useMyBranch } from '@/hooks/useBranches';
 import { useAuth } from '@/contexts/AuthContext';
 import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History } from 'lucide-react';
 import { toast } from 'sonner';
@@ -65,7 +64,6 @@ export default function Students() {
   const { data: students, isLoading } = useStudents(selectedClass || undefined);
   const { data: classes } = useClasses();
   const { data: catechists } = useCatechists();
-  const { data: myBranch } = useMyBranch();
   const {
     data: enrollmentHistory,
     isLoading: enrollmentHistoryLoading,
@@ -88,11 +86,6 @@ export default function Students() {
     );
 
     if (isAssignedTeacher) return true;
-
-    // Trưởng Ngành can manage classes in their led branch
-    if (userRole === 'truong_nganh' && targetClass && myBranch) {
-      return targetClass.branch_id === myBranch.id;
-    }
 
     return false;
   })();
