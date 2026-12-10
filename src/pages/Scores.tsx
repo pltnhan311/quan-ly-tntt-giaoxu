@@ -34,6 +34,8 @@ interface ScoreEntry {
   presentation2: number | null;
   semester1: number | null;
   semester2: number | null;
+  // Filled in when the scores are only displayed, not edited.
+  average?: number | null;
 }
 
 export default function Scores() {

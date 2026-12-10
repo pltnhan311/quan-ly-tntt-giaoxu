@@ -139,6 +139,181 @@ export type Database = {
           },
         ]
       }
+      branches: {
+        Row: {
+          academic_year_id: string
+          created_at: string
+          description: string | null
+          id: string
+          leader_catechist_id: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          academic_year_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_catechist_id?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_catechist_id?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_academic_year_id_fkey"
+            columns: ["academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "academic_years"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_leader_catechist_id_fkey"
+            columns: ["leader_catechist_id"]
+            isOneToOne: false
+            referencedRelation: "catechists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_schedules: {
+        Row: {
+          class_id: string
+          created_at: string
+          end_time: string
+          id: string
+          is_active: boolean
+          note: string | null
+          start_time: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          class_id: string
+          created_at?: string
+          end_time: string
+          id?: string
+          is_active?: boolean
+          note?: string | null
+          start_time: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          is_active?: boolean
+          note?: string | null
+          start_time?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_schedules_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parish_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_time: string | null
+          event_date: string
+          id: string
+          location: string | null
+          start_time: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_time?: string | null
+          event_date: string
+          id?: string
+          location?: string | null
+          start_time?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_time?: string | null
+          event_date?: string
+          id?: string
+          location?: string | null
+          start_time?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      schedule_exceptions: {
+        Row: {
+          class_id: string
+          created_at: string
+          created_by: string | null
+          end_time: string | null
+          exception_type: string
+          id: string
+          new_date: string | null
+          note: string | null
+          original_date: string
+          start_time: string | null
+        }
+        Insert: {
+          class_id: string
+          created_at?: string
+          created_by?: string | null
+          end_time?: string | null
+          exception_type: string
+          id?: string
+          new_date?: string | null
+          note?: string | null
+          original_date: string
+          start_time?: string | null
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          created_by?: string | null
+          end_time?: string | null
+          exception_type?: string
+          id?: string
+          new_date?: string | null
+          note?: string | null
+          original_date?: string
+          start_time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_exceptions_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catechists: {
         Row: {
           address: string | null
@@ -223,6 +398,7 @@ export type Database = {
       classes: {
         Row: {
           academic_year_id: string
+          branch_id: string | null
           created_at: string
           description: string | null
           id: string
@@ -232,6 +408,7 @@ export type Database = {
         }
         Insert: {
           academic_year_id: string
+          branch_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -241,6 +418,7 @@ export type Database = {
         }
         Update: {
           academic_year_id?: string
+          branch_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -256,11 +434,19 @@ export type Database = {
             referencedRelation: "academic_years"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "classes_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
         ]
       }
       learning_materials: {
         Row: {
-          class_id: string
+          branch_id: string | null
+          class_id: string | null
           created_at: string
           description: string | null
           file_name: string | null
@@ -273,7 +459,8 @@ export type Database = {
           week: number | null
         }
         Insert: {
-          class_id: string
+          branch_id?: string | null
+          class_id?: string | null
           created_at?: string
           description?: string | null
           file_name?: string | null
@@ -286,7 +473,8 @@ export type Database = {
           week?: number | null
         }
         Update: {
-          class_id?: string
+          branch_id?: string | null
+          class_id?: string | null
           created_at?: string
           description?: string | null
           file_name?: string | null
@@ -304,6 +492,13 @@ export type Database = {
             columns: ["class_id"]
             isOneToOne: false
             referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_materials_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
             referencedColumns: ["id"]
           },
         ]
@@ -540,6 +735,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_branch_leader: {
+        Args: { p_branch_id: string; p_catechist_id?: string | null }
+        Returns: Database["public"]["Tables"]["branches"]["Row"]
+      }
+      get_led_branches: {
+        Args: { _user_id: string }
+        Returns: string[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

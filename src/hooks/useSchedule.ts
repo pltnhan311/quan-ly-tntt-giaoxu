@@ -40,7 +40,7 @@ export function useClassSchedules() {
     queryKey: ['class-schedules'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('class_schedules' as any)
+        .from('class_schedules')
         .select('id, class_id, weekday, start_time, end_time, note, is_active, classes(name, academic_years(name))')
         .eq('is_active', true)
         .order('weekday')
@@ -56,7 +56,7 @@ export function useParishEvents() {
     queryKey: ['parish-events'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('parish_events' as any)
+        .from('parish_events')
         .select('id, title, description, event_date, start_time, end_time, location')
         .order('event_date')
         .order('start_time');
@@ -70,7 +70,7 @@ export function useScheduleExceptions() {
   return useQuery({
     queryKey: ['schedule-exceptions'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('schedule_exceptions' as any).select('id, class_id, original_date, exception_type, new_date, start_time, end_time, note, classes(name)').order('original_date');
+      const { data, error } = await supabase.from('schedule_exceptions').select('id, class_id, original_date, exception_type, new_date, start_time, end_time, note, classes(name)').order('original_date');
       if (error) throw error;
       return (data || []) as ScheduleException[];
     },
@@ -81,7 +81,7 @@ export function useCreateClassSchedule() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (schedule: Omit<ClassSchedule, 'id' | 'classes' | 'is_active'>) => {
-      const { data, error } = await supabase.from('class_schedules' as any).insert(schedule).select().single();
+      const { data, error } = await supabase.from('class_schedules').insert(schedule).select().single();
       if (error) throw error;
       return data;
     },
@@ -97,7 +97,7 @@ export function useUpdateClassSchedule() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...schedule }: Partial<ClassSchedule> & { id: string }) => {
-      const { data, error } = await supabase.from('class_schedules' as any).update(schedule).eq('id', id).select().single();
+      const { data, error } = await supabase.from('class_schedules').update(schedule).eq('id', id).select().single();
       if (error) throw error;
       return data;
     },
@@ -110,7 +110,7 @@ export function useDeleteClassSchedule() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('class_schedules' as any).delete().eq('id', id);
+      const { error } = await supabase.from('class_schedules').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['class-schedules'] }); toast.success('Đã xóa lịch sinh hoạt'); },
@@ -122,7 +122,7 @@ export function useCreateParishEvent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (event: Omit<ParishEvent, 'id'>) => {
-      const { data, error } = await supabase.from('parish_events' as any).insert(event).select().single();
+      const { data, error } = await supabase.from('parish_events').insert(event).select().single();
       if (error) throw error;
       return data;
     },
@@ -138,7 +138,7 @@ export function useUpdateParishEvent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...event }: Partial<ParishEvent> & { id: string }) => {
-      const { data, error } = await supabase.from('parish_events' as any).update(event).eq('id', id).select().single();
+      const { data, error } = await supabase.from('parish_events').update(event).eq('id', id).select().single();
       if (error) throw error;
       return data;
     },
@@ -151,7 +151,7 @@ export function useDeleteParishEvent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('parish_events' as any).delete().eq('id', id);
+      const { error } = await supabase.from('parish_events').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['parish-events'] }); toast.success('Đã xóa sự kiện'); },
@@ -163,7 +163,7 @@ export function useCreateScheduleException() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (exception: Omit<ScheduleException, 'id' | 'classes'>) => {
-      const { data, error } = await supabase.from('schedule_exceptions' as any).upsert(exception, { onConflict: 'class_id,original_date' }).select().single();
+      const { data, error } = await supabase.from('schedule_exceptions').upsert(exception, { onConflict: 'class_id,original_date' }).select().single();
       if (error) throw error;
       return data;
     },
