@@ -56,7 +56,6 @@ export function AttendanceSessionManager({ classId, className }: AttendanceSessi
       const code = generateCode();
       const sessionDate = getNearestSunday();
 
-      console.log('Creating session with:', { classId, date: sessionDate, code });
 
       // First, deactivate any existing active sessions for this class
       await supabase
@@ -82,7 +81,6 @@ export function AttendanceSessionManager({ classId, className }: AttendanceSessi
         throw error;
       }
 
-      console.log('Session created:', data);
       return data;
     },
     onSuccess: () => {
