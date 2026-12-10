@@ -1,27 +1,37 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { AppShell } from "@/components/layout/AppShell";
 
 import Auth from "./pages/Auth";
-import Install from "./pages/Install";
-import Dashboard from "./pages/Dashboard";
-import AcademicYears from "./pages/AcademicYears";
-import Classes from "./pages/Classes";
-import ClassDetail from "./pages/ClassDetail";
-import Catechists from "./pages/Catechists";
-import Students from "./pages/Students";
-import Attendance from "./pages/Attendance";
-import Scores from "./pages/Scores";
-import Materials from "./pages/Materials";
-import Reports from "./pages/Reports";
-import Settings from "./pages/Settings";
-import NotFound from "./pages/NotFound";
-import Users from "./pages/Users";
-import Schedule from "./pages/Schedule";
-import Profile from "./pages/Profile";
+const Install = lazy(() => import("./pages/Install"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const AcademicYears = lazy(() => import("./pages/AcademicYears"));
+const Classes = lazy(() => import("./pages/Classes"));
+const ClassDetail = lazy(() => import("./pages/ClassDetail"));
+const Catechists = lazy(() => import("./pages/Catechists"));
+const Students = lazy(() => import("./pages/Students"));
+const Attendance = lazy(() => import("./pages/Attendance"));
+const Scores = lazy(() => import("./pages/Scores"));
+const Materials = lazy(() => import("./pages/Materials"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Settings = lazy(() => import("./pages/Settings"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Users = lazy(() => import("./pages/Users"));
+const Schedule = lazy(() => import("./pages/Schedule"));
+const Profile = lazy(() => import("./pages/Profile"));
+
+function FullScreenLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>
+  );
+}
 
 const queryClient = new QueryClient();
 
@@ -29,11 +39,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <FullScreenLoader />;
   }
 
   if (!isAuthenticated) {
@@ -44,14 +50,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
-  const { isAuthenticated, isLoading, userRole } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <FullScreenLoader />;
   }
 
   // Determine default route based on role
@@ -61,29 +63,33 @@ function AppRoutes() {
   };
 
   return (
-    <Routes>
-      <Route path="/auth" element={isAuthenticated ? <Navigate to={getDefaultRoute()} replace /> : <Auth />} />
-      <Route path="/install" element={<Install />} />
-      <Route path="/" element={<Navigate to={getDefaultRoute()} replace />} />
-      
-      {/* Admin/GLV routes */}
-      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-      <Route path="/academic-years" element={<ProtectedRoute><AcademicYears /></ProtectedRoute>} />
-      <Route path="/classes" element={<ProtectedRoute><Classes /></ProtectedRoute>} />
-      <Route path="/classes/:id" element={<ProtectedRoute><ClassDetail /></ProtectedRoute>} />
-      <Route path="/schedule" element={<ProtectedRoute><Schedule /></ProtectedRoute>} />
-      <Route path="/catechists" element={<ProtectedRoute><Catechists /></ProtectedRoute>} />
-      <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
-      <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
-      <Route path="/scores" element={<ProtectedRoute><Scores /></ProtectedRoute>} />
-      <Route path="/materials" element={<ProtectedRoute><Materials /></ProtectedRoute>} />
-      <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
-      <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
-      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-      <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-      
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Suspense fallback={<FullScreenLoader />}>
+      <Routes>
+        <Route path="/auth" element={isAuthenticated ? <Navigate to={getDefaultRoute()} replace /> : <Auth />} />
+        <Route path="/install" element={<Install />} />
+        <Route path="/" element={<Navigate to={getDefaultRoute()} replace />} />
+
+        {/* Signed-in pages share one layout (sidebar and header), so it is not rebuilt on every navigation. */}
+        <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/academic-years" element={<AcademicYears />} />
+          <Route path="/classes" element={<Classes />} />
+          <Route path="/classes/:id" element={<ClassDetail />} />
+          <Route path="/schedule" element={<Schedule />} />
+          <Route path="/catechists" element={<Catechists />} />
+          <Route path="/students" element={<Students />} />
+          <Route path="/attendance" element={<Attendance />} />
+          <Route path="/scores" element={<Scores />} />
+          <Route path="/materials" element={<Materials />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/users" element={<Users />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }
 
@@ -93,7 +99,8 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        {/* startTransition keeps the current page on screen while the next page's code loads. */}
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AppRoutes />
         </BrowserRouter>
       </TooltipProvider>

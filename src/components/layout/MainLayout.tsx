@@ -1,8 +1,5 @@
-import { ReactNode, useState } from 'react';
-import { Sidebar } from './Sidebar';
-import { Header } from './Header';
-import { MobileMenu } from './MobileMenu';
-import { cn } from '@/lib/utils';
+import { ReactNode, useLayoutEffect } from 'react';
+import { usePageMeta } from './AppShell';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -10,28 +7,15 @@ interface MainLayoutProps {
   subtitle?: string;
 }
 
+// Pages still wrap their content in <MainLayout title="..." />. The sidebar and header
+// are rendered once by <AppShell />, so this only tells the shell which title to show.
 export function MainLayout({ children, title, subtitle }: MainLayoutProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const pageMeta = usePageMeta();
 
-  return (
-    <div className="min-h-screen bg-background bg-[radial-gradient(circle_at_top_right,hsl(var(--secondary)/0.45),transparent_28rem)]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-      >
-        Bỏ qua đến nội dung chính
-      </a>
-      <Sidebar collapsed={sidebarCollapsed} onCollapseChange={setSidebarCollapsed} />
-      <MobileMenu open={mobileMenuOpen} onOpenChange={setMobileMenuOpen} />
-      <div className={cn("transition-all duration-300", sidebarCollapsed ? "md:pl-20" : "md:pl-64")}>
-        <Header title={title} subtitle={subtitle} onMenuClick={() => setMobileMenuOpen(true)} />
-        <main id="main-content" className="px-4 py-7 sm:px-6 lg:px-10 lg:py-9">
-          <div className="mx-auto w-full max-w-[1600px]">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
-  );
+  // Runs before the browser paints, so the header never shows the previous page's title.
+  useLayoutEffect(() => {
+    pageMeta?.setMeta({ title, subtitle });
+  }, [pageMeta, title, subtitle]);
+
+  return <>{children}</>;
 }

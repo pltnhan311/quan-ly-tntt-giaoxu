@@ -23,6 +23,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState<AppRole | null>(null);
+  // Id of the user whose role has been looked up. Until it matches the signed-in user,
+  // the app stays in its loading state, so the menu does not appear empty and then pop in.
+  const [roleLoadedFor, setRoleLoadedFor] = useState<string | null>(null);
 
   const fetchUserRole = useCallback(async (userId: string) => {
     try {
@@ -53,11 +56,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         
         // Defer role fetching with setTimeout to prevent deadlock
         if (session?.user) {
+          const userId = session.user.id;
           setTimeout(() => {
-            fetchUserRole(session.user.id).then(setUserRole);
+            fetchUserRole(userId).then((role) => {
+              setUserRole(role);
+              setRoleLoadedFor(userId);
+            });
           }, 0);
         } else {
           setUserRole(null);
+          setRoleLoadedFor(null);
         }
         
         setIsLoading(false);
@@ -70,7 +78,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        fetchUserRole(session.user.id).then(setUserRole);
+        const userId = session.user.id;
+        fetchUserRole(userId).then((role) => {
+          setUserRole(role);
+          setRoleLoadedFor(userId);
+        });
       }
       
       setIsLoading(false);
@@ -108,6 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setSession(null);
     setUserRole(null);
+    setRoleLoadedFor(null);
   }, []);
 
   const hasRole = useCallback((roles: AppRole[]): boolean => {
@@ -116,13 +129,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [userRole]);
 
   const isAuthenticated = !!user && !!session;
+  const isRolePending = !!user && roleLoadedFor !== user.id;
 
   return (
     <AuthContext.Provider value={{ 
       user, 
       session,
       isAuthenticated, 
-      isLoading,
+      isLoading: isLoading || isRolePending,
       userRole,
       signIn, 
       signUp,
