@@ -39,7 +39,7 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
 
         {user && (
           <div className="border-b border-sidebar-border p-4">
-            <div className="flex items-center gap-3">
+            <Link to="/profile" onClick={() => onOpenChange(false)} className="flex items-center gap-3 rounded-lg p-1 -m-1 transition-colors hover:bg-sidebar-accent/60">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-medium" aria-hidden="true">
                 {displayName.charAt(0).toUpperCase()}
               </div>
@@ -47,7 +47,7 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                 <p className="truncate text-sm font-medium">{displayName}</p>
                 <p className="truncate text-xs text-sidebar-foreground/60">{roleLabel}</p>
               </div>
-            </div>
+            </Link>
           </div>
         )}
 

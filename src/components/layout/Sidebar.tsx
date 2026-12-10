@@ -78,7 +78,7 @@ export function Sidebar({ collapsed, onCollapseChange }: SidebarProps) {
 
       <div className="shrink-0 border-t border-sidebar-border p-4">
         {!collapsed && user && (
-          <div className="mb-3 flex items-center gap-3">
+          <Link to="/profile" className="mb-3 flex items-center gap-3 rounded-lg p-1 -m-1 transition-colors hover:bg-sidebar-accent/60">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-medium" aria-hidden="true">
               {displayName.charAt(0).toUpperCase()}
             </div>
@@ -86,7 +86,7 @@ export function Sidebar({ collapsed, onCollapseChange }: SidebarProps) {
               <p className="truncate text-sm font-medium">{displayName}</p>
               <p className="truncate text-xs text-sidebar-foreground/60">{roleLabel}</p>
             </div>
-          </div>
+          </Link>
         )}
         <Button
           variant="ghost"
