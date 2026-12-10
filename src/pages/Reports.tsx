@@ -23,6 +23,7 @@ import { useClasses } from '@/hooks/useClasses';
 import { useStudents } from '@/hooks/useStudents';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAll';
 import { 
   BarChart3, 
   Users, 
@@ -48,12 +49,16 @@ export default function Reports() {
     queryKey: ['attendance-records', selectedClass],
     queryFn: async () => {
       if (!selectedClass) return [];
-      const { data, error } = await supabase
-        .from('attendance_records')
-        .select('*')
-        .eq('class_id', selectedClass);
-      if (error) throw error;
-      return data || [];
+      // A class has well over 1000 attendance rows per year, so read every page.
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('attendance_records')
+          .select('*')
+          .eq('class_id', selectedClass)
+          .order('date')
+          .order('id')
+          .range(from, to)
+      );
     },
     enabled: !!selectedClass,
   });
@@ -63,12 +68,16 @@ export default function Reports() {
     queryKey: ['mass-attendance', selectedClass, classStudents.map(s => s.id)],
     queryFn: async () => {
       if (!classStudents.length) return [];
-      const { data, error } = await supabase
-        .from('mass_attendance')
-        .select('*')
-        .in('student_id', classStudents.map(s => s.id));
-      if (error) throw error;
-      return data || [];
+      const studentIds = classStudents.map(s => s.id);
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('mass_attendance')
+          .select('*')
+          .in('student_id', studentIds)
+          .order('date')
+          .order('id')
+          .range(from, to)
+      );
     },
     enabled: classStudents.length > 0,
   });
@@ -78,12 +87,14 @@ export default function Reports() {
     queryKey: ['scores', selectedClass],
     queryFn: async () => {
       if (!selectedClass) return [];
-      const { data, error } = await supabase
-        .from('scores')
-        .select('*')
-        .eq('class_id', selectedClass);
-      if (error) throw error;
-      return data || [];
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('scores')
+          .select('*')
+          .eq('class_id', selectedClass)
+          .order('id')
+          .range(from, to)
+      );
     },
     enabled: !!selectedClass,
   });

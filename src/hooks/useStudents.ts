@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { fetchAllRows } from '@/lib/fetchAll';
 
 export interface Student {
   id: string;
@@ -38,29 +39,28 @@ export function useStudents(classId?: string) {
   return useQuery({
     queryKey: ['students', classId],
     queryFn: async () => {
-      let query = supabase
-        .from('students')
-        .select(`
+      const rows = await fetchAllRows((from, to) => {
+        let query = supabase
+          .from('students')
+          .select(`
           *,
           classes (
             id,
             name
           )
         `)
-        .eq('is_active', true)
-        .order('name');
+          .eq('is_active', true)
+          .order('name')
+          .order('id');
 
-      if (classId) {
-        query = query.eq('class_id', classId);
-      }
+        if (classId) {
+          query = query.eq('class_id', classId);
+        }
 
-      const { data, error } = await query;
+        return query.range(from, to);
+      });
 
-      if (error) {
-        throw error;
-      }
-
-      return data as Student[];
+      return rows as Student[];
     },
   });
 }
