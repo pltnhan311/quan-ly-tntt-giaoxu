@@ -33,12 +33,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useClasses } from '@/hooks/useClasses';
-import { useLearningMaterials, useUploadMaterial, useDeleteMaterial, LearningMaterial } from '@/hooks/useLearningMaterials';
+import { useLearningMaterials, useUploadMaterial, useDeleteMaterial, useMaterialTargetClasses, LearningMaterial } from '@/hooks/useLearningMaterials';
 import { useBranches, useMyBranch } from '@/hooks/useBranches';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCatechists } from '@/hooks/useCatechists';
-import { Upload, FileText, Download, Eye, Calendar, User, Plus, Loader2, Trash2, X, GitBranch } from 'lucide-react';
+import { Upload, FileText, Download, Calendar, User, Plus, Loader2, Trash2, X, GitBranch } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -50,6 +50,8 @@ export default function Materials() {
   const { data: branches } = useBranches(activeYear?.id);
   const { data: catechists } = useCatechists();
   const { data: myBranch } = useMyBranch();
+  const { data: targetClasses } = useMaterialTargetClasses();
+  const classNameById = new Map((targetClasses ?? []).map(cls => [cls.id, cls.name]));
 
   // Upload scope: 'class', 'branch', or 'all' (Chung)
   const [uploadScope, setUploadScope] = useState<'class' | 'branch' | 'chung'>('branch');
@@ -74,29 +76,12 @@ export default function Materials() {
     return false;
   });
 
-  const uploadableClasses = (classes || []).filter(cls => {
-    if (userRole === 'admin') return true;
-    if (userRole === 'glv' || userRole === 'truong_nganh') return taughtClassIds.includes(cls.id);
-    return false;
-  });
+  // Every staff member may upload to any class.
+  const uploadableClasses = targetClasses ?? [];
 
-  const canDeleteMaterial = (material: LearningMaterial) => {
-    if (userRole === 'admin') return true;
-    const isOwner = material.uploaded_by === user?.id;
-    const isTaughtClass = material.class_id ? taughtClassIds.includes(material.class_id) : false;
-    
-    if (userRole === 'truong_nganh') {
-      const isInLedBranch = material.branch_id && myBranch ? material.branch_id === myBranch.id : false;
-      const isClassInLedBranch = material.classes?.branch_id && myBranch ? material.classes.branch_id === myBranch.id : false;
-      return isOwner || isTaughtClass || isInLedBranch || isClassInLedBranch;
-    }
-    
-    if (userRole === 'glv') {
-      return isOwner || isTaughtClass;
-    }
-    
-    return false;
-  };
+  // Admins delete anything, everyone else only their own uploads.
+  const canDeleteMaterial = (material: LearningMaterial) =>
+    userRole === 'admin' || (!!user && material.uploaded_by === user.id);
 
   const [selectedClass, setSelectedClass] = useState<string>('all');
   const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>('all');
@@ -106,37 +91,6 @@ export default function Materials() {
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LearningMaterial | null>(null);
-  const [previewMaterial, setPreviewMaterial] = useState<LearningMaterial | null>(null);
-  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
-  const [pdfLoading, setPdfLoading] = useState(false);
-  
-  // Fetch PDF as blob to bypass CORS/Chrome blocking
-  useEffect(() => {
-    if (previewMaterial?.file_url) {
-      setPdfLoading(true);
-      setPdfBlobUrl(null);
-      
-      fetch(previewMaterial.file_url)
-        .then(res => res.blob())
-        .then(blob => {
-          const url = URL.createObjectURL(blob);
-          setPdfBlobUrl(url);
-        })
-        .catch(err => {
-          console.error('Error loading PDF:', err);
-          toast.error('Không thể tải PDF để xem trước');
-        })
-        .finally(() => setPdfLoading(false));
-    } else {
-      setPdfBlobUrl(null);
-    }
-    
-    return () => {
-      if (pdfBlobUrl) {
-        URL.revokeObjectURL(pdfBlobUrl);
-      }
-    };
-  }, [previewMaterial?.file_url]);
   
   // Form state
   const [title, setTitle] = useState('');
@@ -179,6 +133,8 @@ export default function Materials() {
         return;
       }
       setSelectedFile(file);
+      // Suggest the file name (without extension) as the title.
+      setTitle((current) => current.trim() ? current : file.name.replace(/\.[^.]+$/, ''));
     }
   };
 
@@ -188,11 +144,8 @@ export default function Materials() {
       return;
     }
 
-    let targetBranchId = branchId;
+    const targetBranchId = branchId;
     if (uploadScope === 'branch') {
-      if (userRole === 'truong_nganh' && myBranch) {
-        targetBranchId = myBranch.id;
-      }
       if (!targetBranchId) {
         toast.error('Vui lòng chọn ngành');
         return;
@@ -237,14 +190,11 @@ export default function Materials() {
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       
-      // Detect file extension from URL or file_type
-      const fileExt = material.file_type === 'docx' ? '.docx' : 
-                     material.file_url.toLowerCase().includes('.docx') ? '.docx' :
-                     material.file_url.toLowerCase().includes('.doc') ? '.doc' : '.pdf';
-      
+      // Keep the original file name. Older records without one fall back to the title.
+      const fallbackExt = material.file_type === 'docx' ? '.docx' : '.pdf';
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${material.title}${fileExt}`;
+      link.download = material.file_name || (material.title + fallbackExt);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -314,7 +264,7 @@ export default function Materials() {
                     />
                   </div>
                   {/* Upload scope */}
-                  {(userRole === 'admin' || userRole === 'truong_nganh') && (
+                  {userRole && (
                     <div className="space-y-2">
                       <Label>Phạm vi tài liệu *</Label>
                       <Select value={uploadScope} onValueChange={(v: any) => { setUploadScope(v); setClassId(''); setBranchId(''); }}>
@@ -322,7 +272,7 @@ export default function Materials() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {userRole === 'admin' && <SelectItem value="chung">Chung (toàn giáo xứ)</SelectItem>}
+                          <SelectItem value="chung">Chung (toàn giáo xứ)</SelectItem>
                           <SelectItem value="branch">Theo Ngành</SelectItem>
                           {uploadableClasses.length > 0 && <SelectItem value="class">Theo Chi đoàn</SelectItem>}
                         </SelectContent>
@@ -332,8 +282,7 @@ export default function Materials() {
                   {uploadScope === 'branch' && (
                     <div className="space-y-2">
                       <Label htmlFor="branchIdUpload">Ngành *</Label>
-                      {userRole === 'admin' ? (
-                        <Select value={branchId} onValueChange={setBranchId}>
+                      <Select value={branchId} onValueChange={setBranchId}>
                           <SelectTrigger>
                             <SelectValue placeholder="Chọn ngành" />
                           </SelectTrigger>
@@ -343,9 +292,6 @@ export default function Materials() {
                             ))}
                           </SelectContent>
                         </Select>
-                      ) : (
-                        <Input value={myBranch?.name || ''} disabled className="bg-muted" />
-                      )}
                     </div>
                   )}
                   {uploadScope === 'class' && (
@@ -359,7 +305,7 @@ export default function Materials() {
                           <SelectContent>
                             {uploadableClasses.map(cls => (
                               <SelectItem key={cls.id} value={cls.id}>
-                                {cls.name}
+                                {cls.branch_name ? cls.name + ' - ' + cls.branch_name : cls.name}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -454,88 +400,86 @@ export default function Materials() {
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </div>
         ) : materials && materials.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {materials.map((material) => (
-              <Card key={material.id} className="group">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <FileText className="h-6 w-6 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold truncate">{material.title}</h3>
-                      {material.description && (
-                        <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
-                          {material.description}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {material.branches ? (
-                          <Badge variant="secondary">
-                            <GitBranch className="mr-1 h-3 w-3" />
-                            {material.branches.name}
-                          </Badge>
-                        ) : material.classes ? (
-                          <Badge variant="secondary">
-                            {material.classes.name}
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline">Chung</Badge>
-                        )}
-                        {material.week && (
-                          <Badge variant="outline">Tuần {material.week}</Badge>
-                        )}
+          <Card>
+            <ul className="divide-y divide-border">
+              {materials.map((material) => {
+                const fileLabel = material.file_name;
+                const showFileName = !!fileLabel && fileLabel.replace(/\.[^.]+$/, '') !== material.title;
+                return (
+                  <li
+                    key={material.id}
+                    className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4"
+                  >
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <div className="shrink-0 rounded-lg bg-primary/10 p-2">
+                        <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
                       </div>
-                      <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3" />
-                          {format(new Date(material.created_at), 'dd/MM/yyyy', { locale: vi })}
-                        </span>
-                        {material.uploader?.name && (
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words font-semibold">{material.title}</h3>
+                        {showFileName && (
+                          <p className="break-all text-xs text-muted-foreground">{fileLabel}</p>
+                        )}
+                        {material.description && (
+                          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                            {material.description}
+                          </p>
+                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                          {material.branches ? (
+                            <Badge variant="secondary">
+                              <GitBranch className="mr-1 h-3 w-3" aria-hidden="true" />
+                              {material.branches.name}
+                            </Badge>
+                          ) : (material.classes || material.class_id) ? (
+                            <Badge variant="secondary">
+                              {material.classes?.name ?? classNameById.get(material.class_id ?? '') ?? 'Chi đoàn'}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline">Chung</Badge>
+                          )}
+                          {material.week && (
+                            <Badge variant="outline">Tuần {material.week}</Badge>
+                          )}
                           <span className="flex items-center gap-1">
-                            <User className="h-3 w-3" />
-                            {material.uploader.name}
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            {format(new Date(material.created_at), 'dd/MM/yyyy', { locale: vi })}
                           </span>
-                        )}
+                          {material.uploader?.name && (
+                            <span className="flex items-center gap-1">
+                              <User className="h-3 w-3" aria-hidden="true" />
+                              {material.uploader.name}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="mt-4 flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => setPreviewMaterial(material)}
-                      disabled={!material.file_url}
-                    >
-                      <Eye className="mr-1 h-4 w-4" />
-                      Xem
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => handleDownload(material)}
-                      disabled={!material.file_url}
-                    >
-                      <Download className="mr-1 h-4 w-4" />
-                      Tải
-                    </Button>
-                    {canDeleteMaterial(material) && (
+                    <div className="flex shrink-0 gap-2 self-end sm:self-center">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => setDeleteTarget(material)}
+                        onClick={() => handleDownload(material)}
+                        disabled={!material.file_url}
                       >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <Download className="mr-1 h-4 w-4" aria-hidden="true" />
+                        Tải về
                       </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                      {canDeleteMaterial(material) && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => setDeleteTarget(material)}
+                          aria-label={`Xóa tài liệu ${material.title}`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         ) : (
           <Card variant="flat" className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12">
@@ -544,105 +488,14 @@ export default function Materials() {
               <p className="text-muted-foreground text-center mb-4">
                 Upload tài liệu giáo án PDF hoặc Word để chia sẻ trong đội ngũ giáo lý viên
               </p>
-              {userRole !== 'truong_nganh' && (
-                <Button variant="gold" onClick={() => setIsDialogOpen(true)}>
+              <Button variant="gold" onClick={() => setIsDialogOpen(true)}>
                   <Plus className="mr-2 h-4 w-4" />
                   Upload tài liệu
                 </Button>
-              )}
             </CardContent>
           </Card>
         )}
       </div>
-
-      {/* PDF Preview Dialog */}
-      <Dialog open={!!previewMaterial} onOpenChange={() => setPreviewMaterial(null)}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
-          <DialogHeader className="p-4 pb-2 border-b">
-            <div className="flex items-center justify-between">
-              <div>
-                <DialogTitle>{previewMaterial?.title}</DialogTitle>
-                <DialogDescription>
-                  {previewMaterial?.classes?.name}
-                  {previewMaterial?.week && ` • Tuần ${previewMaterial.week}`}
-                </DialogDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => previewMaterial && handleDownload(previewMaterial)}
-                >
-                  <Download className="mr-1 h-4 w-4" />
-                  Tải xuống
-                </Button>
-              </div>
-            </div>
-          </DialogHeader>
-          <div className="flex-1 overflow-hidden bg-muted relative">
-            {(() => {
-              const isDocx = previewMaterial?.file_type === 'docx' || 
-                           previewMaterial?.file_url?.toLowerCase().includes('.docx') ||
-                           previewMaterial?.file_url?.toLowerCase().includes('.doc');
-              
-              if (isDocx) {
-                // DOCX files cannot be previewed in browser, show download option
-                return (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center p-8">
-                      <FileText className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold mb-2">File Word</h3>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        File Word không thể xem trước trong trình duyệt.
-                        <br />
-                        Vui lòng tải xuống để xem nội dung.
-                      </p>
-                      <Button
-                        onClick={() => previewMaterial && handleDownload(previewMaterial)}
-                        variant="gold"
-                      >
-                        <Download className="mr-2 h-4 w-4" />
-                        Tải xuống file
-                      </Button>
-                    </div>
-                  </div>
-                );
-              }
-              
-              // PDF preview
-              if (pdfLoading) {
-                return (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">Đang tải PDF...</p>
-                    </div>
-                  </div>
-                );
-              }
-              
-              if (pdfBlobUrl) {
-                return (
-                  <iframe
-                    src={pdfBlobUrl}
-                    className="w-full h-full border-0"
-                    title={previewMaterial?.title || 'PDF Preview'}
-                  />
-                );
-              }
-              
-              return (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">Không thể tải file</p>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>

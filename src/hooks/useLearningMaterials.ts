@@ -9,6 +9,7 @@ export interface LearningMaterial {
   title: string;
   description: string | null;
   file_url: string | null;
+  file_name: string | null;
   file_type: string;
   week: number | null;
   uploaded_by: string | null;
@@ -84,6 +85,31 @@ export function useLearningMaterials(classId?: string, branchId?: string) {
   });
 }
 
+export interface MaterialTargetClass {
+  id: string;
+  name: string;
+  branch_id: string | null;
+  branch_name: string | null;
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+// Classes a user may upload to. Regular RLS hides other classes from GLVs, so this uses a function.
+export function useMaterialTargetClasses() {
+  return useQuery({
+    queryKey: ["material-target-classes"],
+    queryFn: async (): Promise<MaterialTargetClass[]> => {
+      const { data, error } = await supabase.rpc("list_material_target_classes");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 export function useUploadMaterial() {
   const queryClient = useQueryClient();
 
@@ -129,6 +155,7 @@ export function useUploadMaterial() {
         .upload(fileName, file, {
           cacheControl: "3600",
           upsert: false,
+          contentType: CONTENT_TYPES[fileExt] ?? file.type,
         });
       
       uploadError = result.error;
@@ -141,6 +168,7 @@ export function useUploadMaterial() {
           .upload(fileName, file, {
             cacheControl: "3600",
             upsert: false,
+          contentType: CONTENT_TYPES[fileExt] ?? file.type,
           });
         uploadError = result.error;
       }
@@ -182,6 +210,7 @@ export function useUploadMaterial() {
           week: week || null,
           file_url: publicUrl,
           file_type: fileType,
+          file_name: file.name.slice(0, 255),
           uploaded_by: user.id,
         })
         .select()

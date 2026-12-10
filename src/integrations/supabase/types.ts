@@ -263,6 +263,7 @@ export type Database = {
           class_id: string
           created_at: string
           description: string | null
+          file_name: string | null
           file_type: string
           file_url: string | null
           id: string
@@ -275,6 +276,7 @@ export type Database = {
           class_id: string
           created_at?: string
           description?: string | null
+          file_name?: string | null
           file_type?: string
           file_url?: string | null
           id?: string
@@ -287,6 +289,7 @@ export type Database = {
           class_id?: string
           created_at?: string
           description?: string | null
+          file_name?: string | null
           file_type?: string
           file_url?: string | null
           id?: string
@@ -545,6 +548,15 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      list_material_target_classes: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+          branch_id: string | null
+          branch_name: string | null
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "truong_nganh" | "glv"
