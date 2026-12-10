@@ -25,3 +25,6 @@ dist-ssr
 
 # Supabase local directories
 supabase/.temp/
+
+# AI agent skill files, not part of the app
+.agents/
