@@ -155,12 +155,12 @@ export function useDeleteCatechist() {
 
   return useMutation({
     mutationFn: async (user_id: string) => {
-      const { error } = await supabase
-        .from('catechists')
-        .update({ is_active: false })
-        .eq('user_id', user_id);
+      const { data, error } = await supabase.functions.invoke('deactivate-user', {
+        body: { user_id },
+      });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['catechists'] });

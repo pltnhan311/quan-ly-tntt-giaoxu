@@ -140,19 +140,12 @@ export function useDeleteUser() {
 
   return useMutation({
     mutationFn: async (userId: string) => {
-      // Get user role to determine which table to update
-      const { data: userRole } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .single();
-
-      const { error } = await supabase
-        .from('catechists')
-        .update({ is_active: false })
-        .eq('user_id', userId);
+      const { data, error } = await supabase.functions.invoke('deactivate-user', {
+        body: { user_id: userId },
+      });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users-with-roles'] });
