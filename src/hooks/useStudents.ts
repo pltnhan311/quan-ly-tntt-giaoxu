@@ -37,9 +37,12 @@ export interface StudentEnrollment {
 
 // By default the students who are still in the class. Pass 'inactive' to list only the ones
 // who left, so they can be restored.
-export function useStudents(classId?: string, status: 'active' | 'inactive' = 'active') {
+// enabled lets a page wait (for example until a class is chosen) instead of loading everyone.
+export function useStudents(classId?: string, status: 'active' | 'inactive' = 'active', enabled = true) {
   return useQuery({
     queryKey: ['students', classId, status],
+    enabled,
+    staleTime: 30_000,
     queryFn: async () => {
       const rows = await fetchAllRows((from, to) => {
         let query = supabase

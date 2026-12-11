@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -53,12 +53,25 @@ import {
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
-import { useCatechists } from '@/hooks/useCatechists';
+import { useMyProfile } from '@/hooks/useMyProfile';
 import { useAuth } from '@/contexts/AuthContext';
-import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { ImportStudentsDialog } from '@/components/students/ImportStudentsDialog';
 import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvUtils';
+
+// Rows shown per page. Keeps the table light even when everyone is listed.
+const PAGE_SIZE = 50;
+
+// Lower-case and strip accents so that "chau anh" finds "Châu Anh".
+function normalizeForSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim();
+}
 
 export default function Students() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -75,12 +88,19 @@ export default function Students() {
   const [isExporting, setIsExporting] = useState(false);
   const [showInactive, setShowInactive] = useState(false);
   const [studentToRetire, setStudentToRetire] = useState<Student | null>(null);
+  const [page, setPage] = useState(1);
 
   const { user, userRole } = useAuth();
   const queryClient = useQueryClient();
-  const { data: students, isLoading } = useStudents(selectedClass || undefined, showInactive ? 'inactive' : 'active');
+  const isAllClasses = selectedClass === 'all';
+  // Nothing is loaded until a class (or all classes) is chosen.
+  const { data: students, isLoading } = useStudents(
+    selectedClass && !isAllClasses ? selectedClass : undefined,
+    showInactive ? 'inactive' : 'active',
+    !!selectedClass
+  );
   const { data: classes } = useClasses();
-  const { data: catechists } = useCatechists();
+  const { data: myProfile } = useMyProfile(user?.id);
   const {
     data: enrollmentHistory,
     isLoading: enrollmentHistoryLoading,
@@ -91,23 +111,21 @@ export default function Students() {
   const deleteStudent = useDeleteStudent();
   const restoreStudent = useRestoreStudent();
 
-  const canManageClass = (() => {
-    if (userRole === 'admin') return true;
+  const myClassIds = useMemo(() => new Set((myProfile?.classes ?? []).map(c => c.id)), [myProfile]);
 
-    // Check if user is a teacher of this class (both GLV and Trưởng Ngành can teach)
-    const currentCatechist = catechists?.find(c => c.user_id === user?.id);
-    const targetClass = classes?.find(c => c.id === selectedClass);
+  // Admins manage every student. Everyone else only the students of the classes they teach.
+  const canManageStudent = (student: Student) =>
+    userRole === 'admin' || (!!student.class_id && myClassIds.has(student.class_id));
 
-    const isAssignedTeacher = !!(
-      currentCatechist &&
-      targetClass &&
-      targetClass.class_catechists?.some(cc => cc.catechists?.id === currentCatechist.id)
-    );
+  // Adding and importing target one chosen class.
+  const canManageClass =
+    !!selectedClass && !isAllClasses && (userRole === 'admin' || myClassIds.has(selectedClass));
 
-    if (isAssignedTeacher) return true;
+  // Listing every class is for people who oversee more than their own class.
+  const canViewAll = userRole === 'admin' || userRole === 'truong_nganh';
 
-    return false;
-  })();
+  // The switch for students who left is useful wherever the user can restore someone.
+  const canSeeLeavers = canManageClass || (isAllClasses && (userRole === 'admin' || myClassIds.size > 0));
 
   const [newStudent, setNewStudent] = useState({
     name: '',
@@ -120,11 +138,31 @@ export default function Students() {
     address: ''
   });
 
-  const filteredStudents = (students || []).filter(student => {
-    const matchesSearch = student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (student.baptism_name || '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
-  });
+  // Search text is prepared once per load. Typing only filters, and the deferred value keeps
+  // the input responsive while the list updates.
+  const deferredQuery = useDeferredValue(searchQuery);
+  const searchable = useMemo(
+    () =>
+      (students ?? []).map(student => ({
+        student,
+        text: normalizeForSearch(
+          `${student.baptism_name ?? ''} ${student.name} ${student.classes?.name ?? ''}`
+        ),
+      })),
+    [students]
+  );
+  const filteredStudents = useMemo(() => {
+    const query = normalizeForSearch(deferredQuery);
+    return (query ? searchable.filter(item => item.text.includes(query)) : searchable).map(
+      item => item.student
+    );
+  }, [searchable, deferredQuery]);
+
+  // Only one page of rows is drawn at a time.
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageStudents = filteredStudents.slice(pageStart, pageStart + PAGE_SIZE);
 
   const handleCreateStudent = async () => {
     if (!selectedClass) {
@@ -270,20 +308,25 @@ export default function Students() {
                     aria-label="Tìm kiếm đoàn viên"
                     placeholder="Tìm theo tên hoặc mã HV..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPage(1);
+                    }}
                     className="pl-10"
                   />
                 </div>
                 <Select value={selectedClass} onValueChange={(val) => {
                   setSelectedClass(val);
                   setShowInactive(false);
-                  setNewStudent(current => ({ ...current, class_id: val }));
+                  setPage(1);
+                  setNewStudent(current => ({ ...current, class_id: val === 'all' ? '' : val }));
                   setSearchParams(val ? { classId: val } : {});
                 }}>
                   <SelectTrigger className="h-11 w-full sm:w-[180px]">
                     <SelectValue placeholder="Chọn chi đoàn" />
                   </SelectTrigger>
                   <SelectContent>
+                    {canViewAll && <SelectItem value="all">Tất cả chi đoàn</SelectItem>}
                     {(classes || []).map(cls => (
                       <SelectItem key={cls.id} value={cls.id}>
                         {cls.name}
@@ -457,9 +500,15 @@ export default function Students() {
                 ? `Có ${filteredStudents.length} đoàn viên đã nghỉ`
                 : `Tìm thấy ${filteredStudents.length} đoàn viên`}
             </p>
-            {canManageClass && (
+            {canSeeLeavers && (
               <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-                <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+                <Switch
+                  checked={showInactive}
+                  onCheckedChange={checked => {
+                    setShowInactive(checked);
+                    setPage(1);
+                  }}
+                />
                 Chỉ xem đoàn viên đã nghỉ
               </label>
             )}
@@ -482,6 +531,7 @@ export default function Students() {
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                 </div>
               ) : filteredStudents.length > 0 ? (
+                <>
                 <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
@@ -496,13 +546,12 @@ export default function Students() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredStudents.map((student, index) => (
+                    {pageStudents.map((student, index) => (
                       <TableRow 
                         key={student.id}
-                        className={cn('animate-fade-in', !student.is_active && 'opacity-60')}
-                        style={{ animationDelay: `${index * 50}ms` }}
+                        className={cn(!student.is_active && 'opacity-60')}
                       >
-                        <TableCell className="font-medium">{index + 1}</TableCell>
+                        <TableCell className="font-medium">{pageStart + index + 1}</TableCell>
                       <TableCell>{student.baptism_name || '-'}</TableCell>
                       <TableCell className="font-medium">
                         {student.name}
@@ -530,7 +579,7 @@ export default function Students() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {canManageClass && (student.is_active ? (
+                          {canManageStudent(student) && (student.is_active ? (
                             <>
                               <Button
                                 variant="ghost"
@@ -573,6 +622,37 @@ export default function Students() {
                 </TableBody>
               </Table>
               </div>
+              {filteredStudents.length > PAGE_SIZE && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
+                  <span>
+                    Hiển thị {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredStudents.length)} / {filteredStudents.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(currentPage - 1)}
+                      disabled={currentPage <= 1}
+                    >
+                      <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
+                      Trước
+                    </Button>
+                    <span>
+                      Trang {currentPage}/{totalPages}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(currentPage + 1)}
+                      disabled={currentPage >= totalPages}
+                    >
+                      Sau
+                      <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+              </>
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
                 <Database className="h-12 w-12 text-muted-foreground mb-4" />
