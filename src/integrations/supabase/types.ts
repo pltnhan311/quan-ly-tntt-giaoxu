@@ -707,6 +707,10 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      save_sunday_attendance: {
+        Args: { p_class_id: string; p_date: string; p_records: Json }
+        Returns: undefined
+      }
       list_material_target_classes: {
         Args: never
         Returns: {
