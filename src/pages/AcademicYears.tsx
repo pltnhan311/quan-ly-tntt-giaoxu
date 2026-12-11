@@ -16,6 +16,16 @@ import {
 } from '@/components/ui/dialog';
 import { useAcademicYears, useCreateAcademicYear, useUpdateAcademicYear, useDeleteAcademicYear } from '@/hooks/useAcademicYears';
 import { useClasses } from '@/hooks/useClasses';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useStudents } from '@/hooks/useStudents';
 import { useBranches, useAssignBranchLeader } from '@/hooks/useBranches';
 import { useCatechists } from '@/hooks/useCatechists';
@@ -66,6 +76,7 @@ export default function AcademicYears() {
   const assignBranchLeader = useAssignBranchLeader();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [yearToDelete, setYearToDelete] = useState<{ id: string; name: string } | null>(null);
   const [expandedYearId, setExpandedYearId] = useState<string | null>(null);
   const [newYear, setNewYear] = useState({
     name: '',
@@ -267,7 +278,7 @@ export default function AcademicYears() {
                           </DropdownMenuItem>
                           <DropdownMenuItem 
                             className="text-destructive"
-                            onClick={() => handleDelete(year.id)}
+                            onClick={() => setYearToDelete({ id: year.id, name: year.name })}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Xóa
@@ -376,6 +387,33 @@ export default function AcademicYears() {
             </CardContent>
           </Card>
         )}
+
+        {/* Confirm: delete an academic year */}
+        <AlertDialog open={!!yearToDelete} onOpenChange={(open) => !open && setYearToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Xóa niên khóa {yearToDelete?.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Niên khóa sẽ bị xóa vĩnh viễn cùng các ngành và chi đoàn còn trống của nó.
+                Niên khóa đã có đoàn viên, điểm danh, điểm số hoặc tài liệu sẽ không xóa được.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  if (yearToDelete) {
+                    handleDelete(yearToDelete.id);
+                  }
+                  setYearToDelete(null);
+                }}
+              >
+                Xóa niên khóa
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </MainLayout>
   );

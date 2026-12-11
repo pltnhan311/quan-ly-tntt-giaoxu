@@ -23,10 +23,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useClasses, useCreateClass, useUpdateClass, type ClassInfo } from '@/hooks/useClasses';
+import { useClasses, useCreateClass, useUpdateClass, useDeleteClass, type ClassInfo } from '@/hooks/useClasses';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useAcademicYears, useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { useBranches } from '@/hooks/useBranches';
-import { Plus, Users, UserCheck, ChevronRight, Loader2, Database, Pencil, GitBranch } from 'lucide-react';
+import { Plus, Users, UserCheck, ChevronRight, Loader2, Database, Pencil, GitBranch, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -78,6 +88,8 @@ export default function Classes() {
   const { data: activeYear, isLoading: activeYearLoading } = useActiveAcademicYear();
   const createClass = useCreateClass();
   const updateClass = useUpdateClass();
+  const deleteClass = useDeleteClass();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>('all');
@@ -478,7 +490,18 @@ export default function Classes() {
 
 
             </div>
-            <DialogFooter>
+            <DialogFooter className="sm:justify-between">
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={!editingClass}
+              >
+                <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                Xóa chi đoàn
+              </Button>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button
                 variant="outline"
                 onClick={() => {
@@ -498,9 +521,40 @@ export default function Classes() {
                   'Lưu thay đổi'
                 )}
               </Button>
+              </div>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Confirm: delete an empty class */}
+        <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Xóa chi đoàn {editingClass?.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Chi đoàn sẽ bị xóa vĩnh viễn. Chỉ xóa được chi đoàn chưa có đoàn viên, điểm danh, điểm số hay tài liệu.
+                Nếu chi đoàn đã có dữ liệu, hệ thống sẽ từ chối và báo lý do.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  if (!editingClass) return;
+                  deleteClass.mutate(editingClass.id, {
+                    onSuccess: () => {
+                      setIsEditDialogOpen(false);
+                      setEditingClass(null);
+                    },
+                  });
+                }}
+              >
+                Xóa chi đoàn
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Say so when classes of other years are hidden by the year filter */}
         {!isLoading && selectedYearFilter !== 'all' && (classes?.length ?? 0) > filteredClasses.length && (
