@@ -38,6 +38,7 @@ import { CheckCircle2, XCircle, AlertCircle, Save, Users, Loader2, Database, Dow
 import { toast } from 'sonner';
 import { ExportAttendanceDialog } from '@/components/attendance/ExportAttendanceDialog';
 import { useAuth } from '@/contexts/AuthContext';
+import { cn } from '@/lib/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 
@@ -80,15 +81,37 @@ function formatDateToYYYYMMDD(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// One number with its label. The number takes the colour of the status it counts.
-function StatItem({ icon: Icon, value, label, className }: { icon: LucideIcon; value: number; label: string; className: string }) {
+// A count with its label, in the same style as the stat cards on the other pages: a tinted icon tile
+// carries the status colour, the number itself stays neutral (and fades when it is zero).
+const STAT_TONES = {
+  success: { tile: 'bg-success/10', icon: 'text-success' },
+  destructive: { tile: 'bg-destructive/10', icon: 'text-destructive' },
+  muted: { tile: 'bg-muted', icon: 'text-muted-foreground' },
+} as const;
+
+function StatItem({
+  icon: Icon,
+  value,
+  label,
+  tone,
+}: {
+  icon: LucideIcon;
+  value: number;
+  label: string;
+  tone: keyof typeof STAT_TONES;
+}) {
+  const colors = STAT_TONES[tone];
   return (
-    <div>
-      <p className={`text-3xl font-bold leading-none ${className}`}>{value}</p>
-      <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Icon className={`h-4 w-4 ${className}`} aria-hidden="true" />
-        {label}
-      </p>
+    <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-3">
+      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', colors.tile)}>
+        <Icon className={cn('h-5 w-5', colors.icon)} aria-hidden="true" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs leading-tight text-muted-foreground">{label}</p>
+        <p className={cn('text-2xl font-bold leading-tight', value === 0 ? 'text-muted-foreground' : 'text-foreground')}>
+          {value}
+        </p>
+      </div>
     </div>
   );
 }
@@ -409,26 +432,26 @@ export default function Attendance() {
           <div className="space-y-6">
             {showStats && (
               <Card>
-                <CardContent className="grid p-0 md:grid-cols-2 md:divide-x">
+                <CardContent className="grid p-0 xl:grid-cols-2 xl:divide-x">
                   <section className="p-5" aria-label="Thống kê giáo lý">
                     <div className="mb-4 flex items-baseline justify-between">
                       <h3 className="text-sm font-semibold text-foreground">Giáo lý</h3>
                       <span className="text-xs text-muted-foreground">Tổng: {classStudents.length}</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <StatItem icon={CheckCircle2} value={stats.present} label="Có mặt" className="text-success" />
-                      <StatItem icon={XCircle} value={stats.absent} label="Vắng" className="text-destructive" />
-                      <StatItem icon={AlertCircle} value={stats.excused} label="Có phép" className="text-muted-foreground" />
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      <StatItem icon={CheckCircle2} value={stats.present} label="Có mặt" tone="success" />
+                      <StatItem icon={XCircle} value={stats.absent} label="Vắng" tone="destructive" />
+                      <StatItem icon={AlertCircle} value={stats.excused} label="Có phép" tone="muted" />
                     </div>
                   </section>
-                  <section className="border-t p-5 md:border-t-0" aria-label="Thống kê Thánh lễ">
+                  <section className="border-t p-5 xl:border-t-0" aria-label="Thống kê Thánh lễ">
                     <div className="mb-4 flex items-baseline justify-between">
                       <h3 className="text-sm font-semibold text-foreground">Thánh lễ</h3>
                       <span className="text-xs text-muted-foreground">Tổng: {classStudents.length}</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <StatItem icon={CheckCircle2} value={massAttendedCount} label="Tham dự" className="text-success" />
-                      <StatItem icon={XCircle} value={massAbsentCount} label="Không tham dự" className="text-destructive" />
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      <StatItem icon={CheckCircle2} value={massAttendedCount} label="Tham dự" tone="success" />
+                      <StatItem icon={XCircle} value={massAbsentCount} label="Không tham dự" tone="destructive" />
                     </div>
                   </section>
                 </CardContent>
