@@ -75,15 +75,17 @@ export default function Classes() {
   const { userRole } = useAuth();
   const { data: classes, isLoading } = useClasses();
   const { data: academicYears } = useAcademicYears();
-  const { data: activeYear } = useActiveAcademicYear();
+  const { data: activeYear, isLoading: activeYearLoading } = useActiveAcademicYear();
   const createClass = useCreateClass();
   const updateClass = useUpdateClass();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>('all');
-  const [selectedYearFilter, setSelectedYearFilter] = useState<string>(() => {
-    return activeYear?.id || 'all';
-  });
+  // The year the user picked. Until they pick one, the active academic year is shown.
+  // (Reading the active year only when the page first opens made the list change from one
+  // visit to the next, depending on whether that year was already cached.)
+  const [yearChoice, setYearChoice] = useState<string | null>(null);
+  const selectedYearFilter = yearChoice ?? activeYear?.id ?? 'all';
   const [newClass, setNewClass] = useState({
     name: '',
     academic_year_id: '',
@@ -216,7 +218,7 @@ export default function Classes() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <Select value={selectedYearFilter} onValueChange={(v) => { setSelectedYearFilter(v); setSelectedBranchFilter('all'); }}>
+            <Select value={selectedYearFilter} onValueChange={(v) => { setYearChoice(v); setSelectedBranchFilter('all'); }}>
               <SelectTrigger className="h-11 w-full sm:w-[160px]">
                 <SelectValue placeholder="Tất cả niên khóa" />
               </SelectTrigger>
@@ -500,8 +502,26 @@ export default function Classes() {
           </DialogContent>
         </Dialog>
 
+        {/* Say so when classes of other years are hidden by the year filter */}
+        {!isLoading && selectedYearFilter !== 'all' && (classes?.length ?? 0) > filteredClasses.length && (
+          <p className="text-sm text-muted-foreground">
+            Đang xem niên khóa {(academicYears || []).find(year => year.id === selectedYearFilter)?.name}.{' '}
+            Còn {(classes?.length ?? 0) - filteredClasses.length} chi đoàn ở niên khóa khác.{' '}
+            <button
+              type="button"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+              onClick={() => {
+                setYearChoice('all');
+                setSelectedBranchFilter('all');
+              }}
+            >
+              Xem tất cả niên khóa
+            </button>
+          </p>
+        )}
+
         {/* Classes Grid */}
-        {isLoading ? (
+        {isLoading || activeYearLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </div>
