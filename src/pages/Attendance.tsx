@@ -34,12 +34,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useClasses } from '@/hooks/useClasses';
 import { useStudents } from '@/hooks/useStudents';
 import { supabase } from '@/integrations/supabase/client';
-import { Calendar, CheckCircle2, XCircle, Clock, AlertCircle, Save, Users, Church, Loader2, Database, Download, History, QrCode, Pencil } from 'lucide-react';
+import { Calendar, CheckCircle2, XCircle, AlertCircle, Save, Users, Church, Loader2, Database, Download, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { ExportAttendanceDialog } from '@/components/attendance/ExportAttendanceDialog';
-import { AttendanceSessionManager } from '@/components/attendance/AttendanceSessionManager';
 import { useAuth } from '@/contexts/AuthContext';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 
@@ -89,6 +88,7 @@ function formatDateToYYYYMMDD(date: Date): string {
 
 export default function Attendance() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: classes, isLoading: classesLoading } = useClasses();
   const [selectedClass, setSelectedClass] = useState<string>('');
   
@@ -103,6 +103,13 @@ export default function Attendance() {
   const [isSaving, setIsSaving] = useState(false);
   const [showEditConfirm, setShowEditConfirm] = useState(false);
   const [showMassEditConfirm, setShowMassEditConfirm] = useState(false);
+
+  // Edits belong to one class and one date. Leave edit mode when either changes,
+  // otherwise the edited rows would be saved onto the newly selected date.
+  const resetEditing = () => {
+    setIsAttending(false);
+    setIsMassRecording(false);
+  };
 
   const { data: students, isLoading: studentsLoading } = useStudents(selectedClass || undefined);
 
@@ -127,6 +134,7 @@ export default function Attendance() {
 
   const handleMonthChange = (monthVal: string) => {
     const month = parseInt(monthVal);
+    resetEditing();
     setSelectedMonth(month);
     const newSundays = getSundaysInMonth(selectedYear, month);
     if (newSundays.length > 0) {
@@ -136,6 +144,7 @@ export default function Attendance() {
 
   const handleYearChange = (yearVal: string) => {
     const year = parseInt(yearVal);
+    resetEditing();
     setSelectedYear(year);
     const newSundays = getSundaysInMonth(year, selectedMonth);
     if (newSundays.length > 0) {
@@ -150,7 +159,7 @@ export default function Attendance() {
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
 
   // Load saved attendance records from DB
-  const { data: savedAttendanceRecords, refetch: refetchAttendance } = useQuery({
+  const { data: savedAttendanceRecords, refetch: refetchAttendance, isLoading: savedAttendanceLoading } = useQuery({
     queryKey: ['saved-attendance', selectedClass, selectedDate],
     queryFn: async () => {
       if (!selectedClass || !selectedDate) return [];
@@ -168,8 +177,8 @@ export default function Attendance() {
   });
 
   // Load saved mass attendance records from DB
-  const { data: savedMassRecords } = useQuery({
-    queryKey: ['saved-mass-attendance', selectedDate],
+  const { data: savedMassRecords, isLoading: savedMassLoading } = useQuery({
+    queryKey: ['saved-mass-attendance', selectedClass, selectedDate],
     queryFn: async () => {
       if (!selectedDate || !classStudents.length) return [];
       
@@ -187,9 +196,13 @@ export default function Attendance() {
   });
 
   const handleClassChange = (classId: string) => {
+    resetEditing();
     setSelectedClass(classId);
-    setIsAttending(false);
-    setIsMassRecording(false);
+  };
+
+  const handleDateChange = (date: string) => {
+    resetEditing();
+    setSelectedDate(date);
   };
 
   const startAttendance = () => {
@@ -255,26 +268,19 @@ export default function Attendance() {
 
     setIsSaving(true);
     try {
-      // Delete existing records for this class and date
-      await supabase
-        .from('attendance_records')
-        .delete()
-        .eq('class_id', selectedClass)
-        .eq('date', selectedDate);
-
-      // Insert new records
-      const recordsToInsert = attendanceRecords.map(record => ({
+      // One atomic write. (student_id, date) is unique, so this replaces the day's records.
+      const recordsToSave = attendanceRecords.map(record => ({
         student_id: record.studentId,
         class_id: selectedClass,
         date: selectedDate,
         status: record.status,
-        note: record.note || 'GLV', // Mark as GLV if no note provided
+        note: record.note.trim() || null,
         recorded_by: user?.id || null,
       }));
 
       const { error } = await supabase
         .from('attendance_records')
-        .insert(recordsToInsert);
+        .upsert(recordsToSave, { onConflict: 'student_id,date' });
 
       if (error) throw error;
 
@@ -298,18 +304,7 @@ export default function Attendance() {
 
     setIsSaving(true);
     try {
-      // Get student IDs
-      const studentIds = massRecords.map(r => r.studentId);
-
-      // Delete existing records for these students and date
-      await supabase
-        .from('mass_attendance')
-        .delete()
-        .in('student_id', studentIds)
-        .eq('date', selectedDate);
-
-      // Insert new records
-      const recordsToInsert = massRecords.map(record => ({
+      const recordsToSave = massRecords.map(record => ({
         student_id: record.studentId,
         date: selectedDate,
         attended: record.attended,
@@ -318,12 +313,13 @@ export default function Attendance() {
 
       const { error } = await supabase
         .from('mass_attendance')
-        .insert(recordsToInsert);
+        .upsert(recordsToSave, { onConflict: 'student_id,date' });
 
       if (error) throw error;
 
       toast.success('Lưu điểm danh Thánh lễ thành công!');
       setIsMassRecording(false);
+      await queryClient.invalidateQueries({ queryKey: ['saved-mass-attendance'] });
     } catch (error) {
       console.error('Error saving mass attendance:', error);
       toast.error('Lỗi khi lưu điểm danh');
@@ -345,17 +341,31 @@ export default function Attendance() {
     }
   };
 
+  // Counts follow what is on screen: the rows being edited, or the saved records.
+  const statusesShown: AttendanceStatus[] = isAttending
+    ? attendanceRecords.map(r => r.status)
+    : classStudents.flatMap(s => {
+        const saved = savedAttendanceRecords?.find(r => r.student_id === s.id);
+        return saved ? [saved.status as AttendanceStatus] : [];
+      });
   const stats = {
-    present: attendanceRecords.filter(r => r.status === 'present').length,
-    absent: attendanceRecords.filter(r => r.status === 'absent').length,
-    late: attendanceRecords.filter(r => r.status === 'late').length,
-    excused: attendanceRecords.filter(r => r.status === 'excused').length,
+    present: statusesShown.filter(status => status === 'present' || status === 'late').length,
+    absent: statusesShown.filter(status => status === 'absent').length,
+    excused: statusesShown.filter(status => status === 'excused').length,
   };
+  const showAttendanceStats = isAttending || (savedAttendanceRecords?.length ?? 0) > 0;
 
+  const massShown: boolean[] = isMassRecording
+    ? massRecords.map(r => r.attended)
+    : classStudents.flatMap(s => {
+        const saved = savedMassRecords?.find(r => r.student_id === s.id);
+        return saved ? [saved.attended] : [];
+      });
   const massStats = {
-    attended: massRecords.filter(r => r.attended).length,
-    notAttended: massRecords.filter(r => !r.attended).length
+    attended: massShown.filter(attended => attended).length,
+    notAttended: massShown.filter(attended => !attended).length,
   };
+  const showMassStats = isMassRecording || (savedMassRecords?.length ?? 0) > 0;
 
   const isLoading = classesLoading || studentsLoading;
 
@@ -424,7 +434,7 @@ export default function Attendance() {
                 </div>
                 <div className="max-w-[150px] flex-1 space-y-2">
                   <label htmlFor="attendance-date" className="text-sm font-medium">Ngày (Chủ nhật)</label>
-                  <Select value={selectedDate} onValueChange={setSelectedDate}>
+                  <Select value={selectedDate} onValueChange={handleDateChange}>
                     <SelectTrigger id="attendance-date" className="h-11">
                       <SelectValue placeholder="Chọn ngày" />
                     </SelectTrigger>
@@ -488,7 +498,7 @@ export default function Attendance() {
 
             {/* Catechism Attendance Tab */}
             <TabsContent value="catechism" className="space-y-6">
-              {isAttending && (
+              {showAttendanceStats && (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <Card className="border-success/20 bg-success/5">
                     <CardContent className="flex items-center gap-3 p-4">
@@ -562,7 +572,7 @@ export default function Attendance() {
                           Chỉnh sửa điểm danh
                         </Button>
                       ) : (
-                        <Button variant="gold" onClick={startAttendance}>
+                        <Button variant="gold" onClick={startAttendance} disabled={savedAttendanceLoading}>
                           <Calendar className="mr-2 h-4 w-4" />
                           Bắt đầu điểm danh
                         </Button>
@@ -646,11 +656,6 @@ export default function Attendance() {
                               ) : savedRecord ? (
                                 <div className="flex justify-center items-center gap-2">
                                   {getStatusBadge(currentRecord.status)}
-                                  {savedRecord.note === 'GLV' && (
-                                    <Badge className="bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/50">
-                                      GLV
-                                    </Badge>
-                                  )}
                                 </div>
                               ) : (
                                 <div className="flex justify-center">
@@ -684,7 +689,7 @@ export default function Attendance() {
 
             {/* Mass Attendance Tab */}
             <TabsContent value="mass" className="space-y-6">
-              {isMassRecording && (
+              {showMassStats && (
                 <div className="grid max-w-md grid-cols-2 gap-4">
                   <Card className="border-success/20 bg-success/5">
                     <CardContent className="flex items-center gap-3 p-4">
@@ -749,7 +754,7 @@ export default function Attendance() {
                           Chỉnh sửa ghi nhận
                         </Button>
                       ) : (
-                        <Button variant="gold" onClick={startMassRecording}>
+                        <Button variant="gold" onClick={startMassRecording} disabled={savedMassLoading}>
                           <Church className="mr-2 h-4 w-4" />
                           Ghi nhận
                         </Button>
@@ -791,7 +796,7 @@ export default function Attendance() {
                                     checked={record.attended}
                                     onCheckedChange={() => handleMassToggle(record.studentId)}
                                   />
-                                ) : (record as any).hasRecord ? (
+                                ) : 'hasRecord' in record && record.hasRecord ? (
                                   record.attended ? (
                                     <Badge className="bg-green-500 text-white">Có tham dự</Badge>
                                   ) : (
