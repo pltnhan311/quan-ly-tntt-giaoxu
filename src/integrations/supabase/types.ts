@@ -695,6 +695,10 @@ export type Database = {
         Args: { p_branch_id: string; p_catechist_id?: string | null }
         Returns: Database["public"]["Tables"]["branches"]["Row"]
       }
+      delete_empty_class: {
+        Args: { p_class_id: string }
+        Returns: undefined
+      }
       get_led_branches: {
         Args: { _user_id: string }
         Returns: string[]

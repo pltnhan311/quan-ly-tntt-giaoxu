@@ -140,9 +140,14 @@ export function useDeleteAcademicYear() {
       queryClient.invalidateQueries({ queryKey: ['academic-years'] });
       toast.success('Đã xóa năm học thành công');
     },
-    onError: (error) => {
+    onError: (error: { code?: string }) => {
       console.error('Error deleting academic year:', error);
-      toast.error('Không thể xóa năm học');
+      // 23503 = still referenced: a class of this year already has students, attendance, scores or materials.
+      toast.error(
+        error?.code === '23503'
+          ? 'Không thể xóa niên khóa đã có dữ liệu (đoàn viên, điểm danh, điểm số hoặc tài liệu).'
+          : 'Không thể xóa niên khóa'
+      );
     },
   });
 }

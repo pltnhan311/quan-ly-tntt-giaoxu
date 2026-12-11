@@ -170,15 +170,14 @@ export function useUpdateClass() {
   });
 }
 
+// Only an empty class can be deleted. The database function refuses otherwise and its error
+// message says why (students, attendance, scores or materials exist).
 export function useDeleteClass() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from('classes')
-        .delete()
-        .eq('id', id);
+      const { error } = await supabase.rpc('delete_empty_class', { p_class_id: id });
 
       if (error) {
         throw error;
@@ -186,11 +185,11 @@ export function useDeleteClass() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classes'] });
-      toast.success('Đã xóa lớp học thành công');
+      toast.success('Đã xóa chi đoàn');
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       console.error('Error deleting class:', error);
-      toast.error('Không thể xóa lớp học');
+      toast.error(error.message || 'Không thể xóa chi đoàn');
     },
   });
 }
