@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,6 +77,7 @@ export default function Students() {
   const [studentToRetire, setStudentToRetire] = useState<Student | null>(null);
 
   const { user, userRole } = useAuth();
+  const queryClient = useQueryClient();
   const { data: students, isLoading } = useStudents(selectedClass || undefined, showInactive ? 'inactive' : 'active');
   const { data: classes } = useClasses();
   const { data: catechists } = useCatechists();
@@ -143,7 +146,7 @@ export default function Students() {
       phone: newStudent.phone || null,
       parent_phone: newStudent.parent_phone || null,
       address: newStudent.address || null,
-      enrollment_date: new Date().toISOString().split('T')[0],
+      enrollment_date: format(new Date(), 'yyyy-MM-dd'),
       is_active: true,
       avatar_url: null,
     }, {
@@ -193,48 +196,27 @@ export default function Students() {
     });
   };
 
-  // Import students from CSV
+  // Import students from CSV. All rows go in one request: either every student is added or none.
+  // The dialog has already removed duplicates and invalid rows.
   const handleImportStudents = async (importData: Array<StudentImportData & { class_id: string }>) => {
-    let successCount = 0;
-    let errorCount = 0;
-    const errors: string[] = [];
+    const { error } = await supabase
+      .from('students')
+      .insert(
+        importData.map(student => ({
+          name: student.name,
+          birth_date: student.birth_date,
+          gender: student.gender,
+          class_id: student.class_id,
+          baptism_name: student.baptism_name || null,
+          address: student.address || null,
+          enrollment_date: format(new Date(), 'yyyy-MM-dd'),
+          is_active: true,
+        }))
+      );
 
-    for (const studentData of importData) {
-      try {
-        const { error } = await supabase
-          .from('students')
-          .insert({
-            name: studentData.name,
-            birth_date: studentData.birth_date,
-            gender: studentData.gender,
-            class_id: studentData.class_id,
-            baptism_name: studentData.baptism_name || null,
-            address: studentData.address || null,
-            enrollment_date: new Date().toISOString().split('T')[0],
-            is_active: true,
-          });
+    if (error) throw error;
 
-        if (error) throw error;
-
-        successCount++;
-      } catch (error) {
-        console.error('Error importing student:', error);
-        errors.push(`${studentData.name}: ${error instanceof Error ? error.message : 'Lỗi không xác định'}`);
-        errorCount++;
-      }
-    }
-
-    // Refetch students
-    await supabase.from('students').select('id').limit(1);
-    window.location.reload();
-
-    if (successCount > 0) {
-      toast.success(`Đã import thành công ${successCount} học viên`);
-    }
-    if (errors.length > 0) {
-      console.error('Import errors:', errors);
-      toast.error(`Lỗi với ${errors.length} học viên. Xem console để biết chi tiết.`);
-    }
+    await queryClient.invalidateQueries({ queryKey: ['students'] });
   };
 
   // Export students to CSV

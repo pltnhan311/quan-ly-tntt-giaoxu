@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -17,32 +18,107 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Upload, FileText, AlertCircle, CheckCircle2, Loader2, Download } from 'lucide-react';
-import { parseCSV, parseStudentCSV, StudentImportData } from '@/utils/csvUtils';
+import { Upload, FileText, Loader2, Download, AlertCircle } from 'lucide-react';
+import {
+  parseCSV,
+  parseStudentRows,
+  studentKey,
+  StudentImportData,
+  StudentImportRow,
+} from '@/utils/csvUtils';
+import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAll';
 import { toast } from 'sonner';
+
+const MAX_ROWS = 500;
+
+type RowStatus =
+  | { kind: 'valid' }
+  | { kind: 'duplicate'; reason: string }
+  | { kind: 'error'; reason: string };
 
 interface ImportStudentsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedClassId: string;
   selectedClassName: string;
+  // Writes all students in one request. It throws if anything fails, so nothing is half-saved.
   onImport: (students: Array<StudentImportData & { class_id: string }>) => Promise<void>;
 }
 
-export function ImportStudentsDialog({ 
-  open, 
-  onOpenChange, 
+export function ImportStudentsDialog({
+  open,
+  onOpenChange,
   selectedClassId,
   selectedClassName,
-  onImport 
+  onImport,
 }: ImportStudentsDialogProps) {
-  const [previewData, setPreviewData] = useState<StudentImportData[]>([]);
+  const [rows, setRows] = useState<StudentImportRow[]>([]);
+  const [fileName, setFileName] = useState('');
   const [isImporting, setIsImporting] = useState(false);
-  const [fileName, setFileName] = useState<string>('');
+  const [importError, setImportError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Everyone already in the class, including students who left, to spot duplicates.
+  const { data: existingStudents } = useQuery({
+    queryKey: ['students-for-import', selectedClassId],
+    enabled: open && !!selectedClassId,
+    queryFn: () =>
+      fetchAllRows((from, to) =>
+        supabase
+          .from('students')
+          .select('name, birth_date, is_active')
+          .eq('class_id', selectedClassId)
+          .order('id')
+          .range(from, to)
+      ),
+  });
+
+  // Sort every row into: ready to import, duplicate (skipped), or error (skipped).
+  const checkedRows = useMemo(() => {
+    const existing = new Map<string, boolean>();
+    (existingStudents ?? []).forEach(student => {
+      existing.set(studentKey(student.name, student.birth_date), student.is_active);
+    });
+
+    const firstLineOfKey = new Map<string, number>();
+
+    return rows.map((row): { row: StudentImportRow; status: RowStatus } => {
+      if (row.error) {
+        return { row, status: { kind: 'error', reason: row.error } };
+      }
+
+      const key = studentKey(row.name, row.birth_date);
+
+      if (existing.has(key)) {
+        return {
+          row,
+          status: {
+            kind: 'duplicate',
+            reason: existing.get(key) ? 'Đã có trong lớp' : 'Đã có trong lớp (đang nghỉ)',
+          },
+        };
+      }
+
+      const firstLine = firstLineOfKey.get(key);
+      if (firstLine !== undefined) {
+        return { row, status: { kind: 'duplicate', reason: `Trùng với dòng ${firstLine} trong file` } };
+      }
+
+      firstLineOfKey.set(key, row.line);
+      return { row, status: { kind: 'valid' } };
+    });
+  }, [rows, existingStudents]);
+
+  const validCount = checkedRows.filter(item => item.status.kind === 'valid').length;
+  const duplicateCount = checkedRows.filter(item => item.status.kind === 'duplicate').length;
+  const errorCount = checkedRows.filter(item => item.status.kind === 'error').length;
+
   const downloadStudentTemplate = () => {
-    const template = 'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ\n1,Giuse,Nguyễn Văn A,Nam,15/05/2012,123 Đường ABC\n2,Maria,Trần Thị B,Nữ,20/10/2012,456 Đường XYZ';
+    const template =
+      'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ\n' +
+      '1,Giuse,Nguyễn Văn A,Nam,15/05/2012,123 Đường ABC\n' +
+      '2,Maria,Trần Thị B,Nữ,20/10/2012,456 Đường XYZ';
     const blob = new Blob(['\ufeff' + template], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -52,84 +128,116 @@ export function ImportStudentsDialog({
     URL.revokeObjectURL(url);
   };
 
+  const reset = () => {
+    setRows([]);
+    setFileName('');
+    setImportError('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setFileName(file.name);
+    setImportError('');
 
     try {
       const content = await file.text();
-      const rows = parseCSV(content);
-      const students = parseStudentCSV(rows);
-      
-      if (students.length === 0) {
-        toast.error('Không tìm thấy dữ liệu học viên hợp lệ trong file');
+
+      // A "�" means the file was not saved as UTF-8, so the accents would be wrong.
+      if (content.includes('\uFFFD')) {
+        setRows([]);
+        toast.error('File không phải mã hóa UTF-8. Hãy lưu lại bằng "CSV UTF-8" rồi chọn lại.');
         return;
       }
 
-      setPreviewData(students);
-      
-      toast.success(`Đã đọc ${students.length} học viên từ file`);
+      const parsed = parseStudentRows(parseCSV(content));
+
+      if (parsed.length === 0) {
+        setRows([]);
+        toast.error('Không tìm thấy dòng dữ liệu nào trong file');
+        return;
+      }
+      if (parsed.length > MAX_ROWS) {
+        setRows([]);
+        toast.error(`File có ${parsed.length} dòng. Mỗi lần chỉ nhập tối đa ${MAX_ROWS} đoàn viên.`);
+        return;
+      }
+
+      setRows(parsed);
     } catch (error) {
       console.error('Error reading file:', error);
+      setRows([]);
       toast.error('Lỗi khi đọc file CSV');
     }
   };
 
   const handleImport = async () => {
     if (!selectedClassId) {
-      toast.error('Vui lòng chọn chi đoàn trước khi import');
+      toast.error('Vui lòng chọn chi đoàn trước khi nhập');
       return;
     }
 
-    if (previewData.length === 0) {
-      toast.error('Không có dữ liệu để import');
-      return;
-    }
+    const toImport = checkedRows
+      .filter(item => item.status.kind === 'valid')
+      .map(({ row }) => ({
+        baptism_name: row.baptism_name,
+        name: row.name,
+        gender: row.gender!,
+        birth_date: row.birth_date,
+        address: row.address,
+        class_id: selectedClassId,
+      }));
+
+    if (toImport.length === 0) return;
 
     setIsImporting(true);
+    setImportError('');
     try {
-      await onImport(previewData.map(student => ({
-        ...student,
-        class_id: selectedClassId
-      })));
-      
-      // Reset state
-      setPreviewData([]);
-      setFileName('');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+      await onImport(toImport);
+
+      const skipped = [
+        duplicateCount > 0 ? `${duplicateCount} trùng` : '',
+        errorCount > 0 ? `${errorCount} lỗi` : '',
+      ].filter(Boolean);
+      toast.success(
+        `Đã thêm ${toImport.length} đoàn viên` + (skipped.length ? ` (bỏ qua ${skipped.join(', ')})` : '')
+      );
+
+      reset();
       onOpenChange(false);
     } catch (error) {
       console.error('Import error:', error);
+      setImportError(
+        'Không thể nhập danh sách, chưa có đoàn viên nào được thêm. ' +
+          (error instanceof Error ? error.message : '')
+      );
     } finally {
       setIsImporting(false);
     }
   };
 
   const handleClose = () => {
-    setPreviewData([]);
-    setFileName('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    reset();
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[800px] max-h-[80vh] overflow-hidden flex flex-col">
+      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-[900px]">
         <DialogHeader>
-          <DialogTitle>Import danh sách học viên</DialogTitle>
+          <DialogTitle>Nhập danh sách đoàn viên</DialogTitle>
           <DialogDescription>
-            Tải lên file CSV theo định dạng: STT, Tên Thánh, Họ và Tên, Giới Tính, Ngày Sinh, Địa Chỉ. Tất cả đoàn viên sẽ được gán vào Chi đoàn đang chọn.
+            Chọn file CSV có các cột: STT, Tên Thánh, Họ và Tên, Giới Tính, Ngày Sinh (dd/mm/yyyy), Địa Chỉ.
+            Dòng đầu là tiêu đề. Tất cả đoàn viên được thêm vào chi đoàn đang chọn.
+            Dòng trùng hoặc có lỗi sẽ được bỏ qua.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
-          {/* File upload */}
+        <div className="flex flex-1 flex-col gap-4 overflow-hidden">
           <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
@@ -139,91 +247,97 @@ export function ImportStudentsDialog({
               className="hidden"
               id="csv-upload"
             />
-            <Button
-              variant="outline"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex-shrink-0"
-            >
-              <Upload className="mr-2 h-4 w-4" />
+            <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-shrink-0">
+              <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
               Chọn file CSV
             </Button>
-            <Button
-              variant="ghost"
-              onClick={downloadStudentTemplate}
-              type="button"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Tải template mẫu
+            <Button variant="ghost" onClick={downloadStudentTemplate} type="button">
+              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+              Tải file mẫu
             </Button>
             {fileName && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground flex-shrink-0">
-                <FileText className="h-4 w-4" />
+              <div className="flex flex-shrink-0 items-center gap-2 text-sm text-muted-foreground">
+                <FileText className="h-4 w-4" aria-hidden="true" />
                 {fileName}
               </div>
             )}
           </div>
 
-          {/* Selected class context */}
-          {previewData.length > 0 && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Chi đoàn nhận dữ liệu</label>
-              <div className="flex h-10 w-full items-center rounded-md border bg-muted/50 px-3 text-sm">
-                {selectedClassName || 'Chưa chọn chi đoàn'}
-              </div>
+          {rows.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <span className="text-muted-foreground">
+                Chi đoàn nhận: <span className="font-medium text-foreground">{selectedClassName || 'Chưa chọn'}</span>
+              </span>
+              <span className="font-medium text-success">{validCount} sẽ được thêm</span>
+              {duplicateCount > 0 && <span className="font-medium text-warning-foreground">{duplicateCount} trùng, bỏ qua</span>}
+              {errorCount > 0 && <span className="font-medium text-destructive">{errorCount} lỗi, bỏ qua</span>}
             </div>
           )}
 
-          {/* Preview table */}
-          {previewData.length > 0 && (
-            <div className="flex-1 overflow-auto border rounded-md">
+          {rows.length > 0 ? (
+            <div className="flex-1 overflow-auto rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[50px]">STT</TableHead>
+                    <TableHead className="w-[60px]">Dòng</TableHead>
                     <TableHead>Tên Thánh</TableHead>
                     <TableHead>Họ và Tên</TableHead>
                     <TableHead>Giới tính</TableHead>
                     <TableHead>Ngày sinh</TableHead>
                     <TableHead>Địa chỉ</TableHead>
-                    <TableHead>Trạng thái</TableHead>
+                    <TableHead>Kết quả</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {previewData.slice(0, 50).map((student, index) => (
-                    <TableRow key={index}>
-                      <TableCell>{index + 1}</TableCell>
-                      <TableCell>{student.baptism_name || '-'}</TableCell>
-                      <TableCell className="font-medium">{student.name}</TableCell>
+                  {checkedRows.map(({ row, status }) => (
+                    <TableRow key={row.line} className={status.kind === 'valid' ? '' : 'bg-muted/40'}>
+                      <TableCell>{row.line}</TableCell>
+                      <TableCell>{row.baptism_name || '-'}</TableCell>
+                      <TableCell className="font-medium">{row.name || '-'}</TableCell>
                       <TableCell>
-                        <Badge variant={student.gender === 'male' ? 'default' : 'gold'}>
-                          {student.gender === 'male' ? 'Nam' : 'Nữ'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{student.birth_date}</TableCell>
-                      <TableCell className="max-w-[200px] truncate">{student.address || '-'}</TableCell>
-                      <TableCell>
-                        {student.name && student.birth_date ? (
-                          <CheckCircle2 className="h-4 w-4 text-success" />
+                        {row.gender ? (
+                          <Badge variant={row.gender === 'male' ? 'default' : 'gold'}>
+                            {row.gender === 'male' ? 'Nam' : 'Nữ'}
+                          </Badge>
                         ) : (
-                          <AlertCircle className="h-4 w-4 text-destructive" />
+                          '-'
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {row.birth_date ? row.birth_date.split('-').reverse().join('/') : '-'}
+                      </TableCell>
+                      <TableCell className="max-w-[180px] truncate">{row.address || '-'}</TableCell>
+                      <TableCell>
+                        {status.kind === 'valid' && <Badge variant="present">Hợp lệ</Badge>}
+                        {status.kind === 'duplicate' && (
+                          <div className="space-y-1">
+                            <Badge variant="late">Trùng</Badge>
+                            <p className="text-xs text-muted-foreground">{status.reason}</p>
+                          </div>
+                        )}
+                        {status.kind === 'error' && (
+                          <div className="space-y-1">
+                            <Badge variant="absent">Lỗi</Badge>
+                            <p className="text-xs text-destructive">{status.reason}</p>
+                          </div>
                         )}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-              {previewData.length > 50 && (
-                <p className="text-sm text-muted-foreground p-4">
-                  Hiển thị 50/{previewData.length} học viên
-                </p>
-              )}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12">
+              <FileText className="mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
+              <p className="text-muted-foreground">Chọn file CSV để xem trước dữ liệu</p>
             </div>
           )}
 
-          {previewData.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed rounded-lg">
-              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Chọn file CSV để xem trước dữ liệu</p>
+          {importError && (
+            <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+              <p>{importError}</p>
             </div>
           )}
         </div>
@@ -232,19 +346,16 @@ export function ImportStudentsDialog({
           <Button variant="outline" onClick={handleClose}>
             Hủy
           </Button>
-          <Button 
-            onClick={handleImport} 
-            disabled={!selectedClassId || previewData.length === 0 || isImporting}
-          >
+          <Button onClick={handleImport} disabled={!selectedClassId || validCount === 0 || isImporting}>
             {isImporting ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Đang import...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                Đang nhập...
               </>
             ) : (
               <>
-                <Upload className="mr-2 h-4 w-4" />
-                Import {previewData.length} học viên
+                <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
+                Nhập {validCount} đoàn viên
               </>
             )}
           </Button>
