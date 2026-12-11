@@ -35,21 +35,23 @@ export interface StudentEnrollment {
   academic_years?: { name: string } | null;
 }
 
-export function useStudents(classId?: string) {
+// By default the students who are still in the class. Pass 'inactive' to list only the ones
+// who left, so they can be restored.
+export function useStudents(classId?: string, status: 'active' | 'inactive' = 'active') {
   return useQuery({
-    queryKey: ['students', classId],
+    queryKey: ['students', classId, status],
     queryFn: async () => {
       const rows = await fetchAllRows((from, to) => {
         let query = supabase
           .from('students')
           .select(`
-          *,
-          classes (
-            id,
-            name
-          )
-        `)
-          .eq('is_active', true)
+            *,
+            classes (
+              id,
+              name
+            )
+          `)
+          .eq('is_active', status === 'active')
           .order('name')
           .order('id');
 
@@ -138,11 +140,11 @@ export function useCreateStudent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
-      toast.success('Đã thêm học viên thành công');
+      toast.success('Đã thêm đoàn viên thành công');
     },
     onError: (error) => {
       console.error('Error creating student:', error);
-      toast.error('Không thể thêm học viên');
+      toast.error('Không thể thêm đoàn viên');
     },
   });
 }
@@ -167,15 +169,17 @@ export function useUpdateStudent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
-      toast.success('Đã cập nhật học viên thành công');
+      toast.success('Đã cập nhật đoàn viên thành công');
     },
     onError: (error) => {
       console.error('Error updating student:', error);
-      toast.error('Không thể cập nhật học viên');
+      toast.error('Không thể cập nhật đoàn viên');
     },
   });
 }
 
+// Soft delete: the student stays in the database (attendance, scores and class history are
+// kept) but no longer appears in class lists.
 export function useDeleteStudent() {
   const queryClient = useQueryClient();
 
@@ -192,11 +196,36 @@ export function useDeleteStudent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
-      toast.success('Đã xóa học viên thành công');
+      toast.success('Đã cho đoàn viên nghỉ sinh hoạt');
     },
     onError: (error) => {
-      console.error('Error deleting student:', error);
-      toast.error('Không thể xóa học viên');
+      console.error('Error deactivating student:', error);
+      toast.error('Không thể cho đoàn viên nghỉ');
+    },
+  });
+}
+
+export function useRestoreStudent() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('students')
+        .update({ is_active: true })
+        .eq('id', id);
+
+      if (error) {
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      toast.success('Đã khôi phục đoàn viên');
+    },
+    onError: (error) => {
+      console.error('Error restoring student:', error);
+      toast.error('Không thể khôi phục đoàn viên');
     },
   });
 }

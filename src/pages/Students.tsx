@@ -36,12 +36,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useStudents, useCreateStudent, useUpdateStudent, useStudentEnrollments, Student } from '@/hooks/useStudents';
+import { useStudents, useCreateStudent, useUpdateStudent, useDeleteStudent, useRestoreStudent, useStudentEnrollments, Student } from '@/hooks/useStudents';
+import { Switch } from '@/components/ui/switch';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
 import { useCatechists } from '@/hooks/useCatechists';
 import { useAuth } from '@/contexts/AuthContext';
-import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ImportStudentsDialog } from '@/components/students/ImportStudentsDialog';
 import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvUtils';
@@ -59,9 +71,11 @@ export default function Students() {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
+  const [studentToRetire, setStudentToRetire] = useState<Student | null>(null);
 
   const { user, userRole } = useAuth();
-  const { data: students, isLoading } = useStudents(selectedClass || undefined);
+  const { data: students, isLoading } = useStudents(selectedClass || undefined, showInactive ? 'inactive' : 'active');
   const { data: classes } = useClasses();
   const { data: catechists } = useCatechists();
   const {
@@ -71,6 +85,8 @@ export default function Students() {
   } = useStudentEnrollments(selectedStudent?.id);
   const createStudent = useCreateStudent();
   const updateStudent = useUpdateStudent();
+  const deleteStudent = useDeleteStudent();
+  const restoreStudent = useRestoreStudent();
 
   const canManageClass = (() => {
     if (userRole === 'admin') return true;
@@ -278,6 +294,7 @@ export default function Students() {
                 </div>
                 <Select value={selectedClass} onValueChange={(val) => {
                   setSelectedClass(val);
+                  setShowInactive(false);
                   setNewStudent(current => ({ ...current, class_id: val }));
                   setSearchParams(val ? { classId: val } : {});
                 }}>
@@ -308,7 +325,7 @@ export default function Students() {
                         Import từ CSV
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem onClick={handleExportStudents} disabled={isExporting || !filteredStudents.length}>
+                    <DropdownMenuItem onClick={handleExportStudents} disabled={isExporting || showInactive || !filteredStudents.length}>
                       <Download className="mr-2 h-4 w-4" />
                       Xuất danh sách
                     </DropdownMenuItem>
@@ -452,9 +469,19 @@ export default function Students() {
 
         {/* Results count */}
         {selectedClass && (
-          <p className="text-sm text-muted-foreground">
-            Tìm thấy {filteredStudents.length} đoàn viên
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {showInactive
+                ? `Có ${filteredStudents.length} đoàn viên đã nghỉ`
+                : `Tìm thấy ${filteredStudents.length} đoàn viên`}
+            </p>
+            {canManageClass && (
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+                Chỉ xem đoàn viên đã nghỉ
+              </label>
+            )}
+          </div>
         )}
 
         {/* Students Table */}
@@ -478,24 +505,27 @@ export default function Students() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-16">STT</TableHead>
-                      <TableHead>Họ và tên</TableHead>
                       <TableHead>Tên Thánh</TableHead>
+                      <TableHead>Họ và tên</TableHead>
                       <TableHead>Chi đoàn</TableHead>
                       <TableHead>Ngày sinh</TableHead>
                       <TableHead>Giới tính</TableHead>
-                      <TableHead className="text-right">Thao tác</TableHead>
+                      <TableHead className="text-center">Thao tác</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredStudents.map((student, index) => (
                       <TableRow 
                         key={student.id}
-                        className="animate-fade-in"
+                        className={cn('animate-fade-in', !student.is_active && 'opacity-60')}
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
                         <TableCell className="font-medium">{index + 1}</TableCell>
-                      <TableCell className="font-medium">{student.name}</TableCell>
                       <TableCell>{student.baptism_name || '-'}</TableCell>
+                      <TableCell className="font-medium">
+                        {student.name}
+                        {!student.is_active && <Badge variant="outline" className="ml-2">Đã nghỉ</Badge>}
+                      </TableCell>
                       <TableCell>
                         <Badge variant="secondary">{student.classes?.name || 'Chưa xếp lớp'}</Badge>
                       </TableCell>
@@ -506,7 +536,7 @@ export default function Students() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-center gap-2">
                           <Button 
                             variant="ghost" 
                             size="icon"
@@ -518,19 +548,42 @@ export default function Students() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {canManageClass && (
-                            <Button 
-                              variant="ghost" 
+                          {canManageClass && (student.is_active ? (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Chỉnh sửa ${student.name}`}
+                                onClick={() => {
+                                  setEditingStudent(student);
+                                  setIsEditDialogOpen(true);
+                                }}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                aria-label={`Cho ${student.name} nghỉ sinh hoạt`}
+                                title="Cho nghỉ"
+                                onClick={() => setStudentToRetire(student)}
+                              >
+                                <UserMinus className="h-4 w-4" />
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              variant="ghost"
                               size="icon"
-                              aria-label={`Chỉnh sửa ${student.name}`}
-                              onClick={() => {
-                                setEditingStudent(student);
-                                setIsEditDialogOpen(true);
-                              }}
+                              aria-label={`Khôi phục ${student.name}`}
+                              title="Khôi phục"
+                              onClick={() => restoreStudent.mutate(student.id)}
+                              disabled={restoreStudent.isPending}
                             >
-                              <Pencil className="h-4 w-4" />
+                              <RotateCcw className="h-4 w-4" />
                             </Button>
-                          )}
+                          ))}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -541,17 +594,48 @@ export default function Students() {
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
                 <Database className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground mb-2">Chưa có học viên nào</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground mb-2">
+                  {showInactive ? 'Chưa có đoàn viên nào đã nghỉ' : 'Chưa có học viên nào'}
+                </p>
+                {!showInactive && (
+                  <p className="text-sm text-muted-foreground">
                   {!classes || classes.length === 0 
                     ? 'Hãy tạo lớp học trước khi thêm học viên'
                     : 'Nhấn "Thêm học viên" để bắt đầu'}
-                </p>
+                  </p>
+                )}
               </div>
             )}
           </CardContent>
         </Card>
         )}
+
+        {/* Confirm: let a student leave */}
+        <AlertDialog open={!!studentToRetire} onOpenChange={(open) => !open && setStudentToRetire(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cho đoàn viên nghỉ sinh hoạt?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {studentToRetire?.name} sẽ không còn hiện trong danh sách lớp và điểm danh.
+                Dữ liệu điểm danh, điểm số và lịch sử xếp lớp cũ vẫn được giữ, và bạn có thể khôi phục bất cứ lúc nào.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  if (studentToRetire) {
+                    deleteStudent.mutate(studentToRetire.id);
+                  }
+                  setStudentToRetire(null);
+                }}
+              >
+                Cho nghỉ
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Edit Student Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
