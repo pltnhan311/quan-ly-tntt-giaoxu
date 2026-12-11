@@ -61,7 +61,7 @@ import { ImportStudentsDialog } from '@/components/students/ImportStudentsDialog
 import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvUtils';
 
 // Rows shown per page. Keeps the table light even when everyone is listed.
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 30;
 
 // Lower-case and strip accents so that "chau anh" finds "Châu Anh".
 function normalizeForSearch(value: string): string {
@@ -71,6 +71,37 @@ function normalizeForSearch(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .trim();
+}
+
+// Small pager for the top of the list, so users do not have to scroll to the end to change page.
+function CompactPager({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (page: number) => void }) {
+  return (
+    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => onChange(page - 1)}
+        disabled={page <= 1}
+        aria-label="Trang trước"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </Button>
+      <span className="min-w-[3.5rem] text-center">
+        {page}/{totalPages}
+      </span>
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => onChange(page + 1)}
+        disabled={page >= totalPages}
+        aria-label="Trang sau"
+      >
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </div>
+  );
 }
 
 export default function Students() {
@@ -495,11 +526,16 @@ export default function Students() {
         {/* Results count */}
         {selectedClass && (
           <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
             <p className="text-sm text-muted-foreground">
               {showInactive
                 ? `Có ${filteredStudents.length} đoàn viên đã nghỉ`
                 : `Tìm thấy ${filteredStudents.length} đoàn viên`}
             </p>
+            {filteredStudents.length > PAGE_SIZE && (
+              <CompactPager page={currentPage} totalPages={totalPages} onChange={setPage} />
+            )}
+            </div>
             {canSeeLeavers && (
               <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                 <Switch
@@ -623,7 +659,7 @@ export default function Students() {
               </Table>
               </div>
               {filteredStudents.length > PAGE_SIZE && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
+                <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t bg-card/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur">
                   <span>
                     Hiển thị {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredStudents.length)} / {filteredStudents.length}
                   </span>
