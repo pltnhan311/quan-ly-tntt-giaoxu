@@ -278,6 +278,8 @@ export default function Students() {
           class_id: student.class_id,
           baptism_name: student.baptism_name || null,
           address: student.address || null,
+          phone: student.phone || null,
+          parent_phone: student.parent_phone || null,
           enrollment_date: format(new Date(), 'yyyy-MM-dd'),
           is_active: true,
         }))
@@ -303,6 +305,8 @@ export default function Students() {
         gender: student.gender,
         birth_date: student.birth_date,
         address: student.address,
+        phone: student.phone,
+        parent_phone: student.parent_phone,
         class_name: student.classes?.name || ''
       }));
 
@@ -882,12 +886,25 @@ export default function Students() {
                         <p className="font-medium">{selectedStudent.classes?.name || 'Chưa xếp lớp'}</p>
                       </div>
                     </div>
+                    {selectedStudent.parent_phone && (
+                      <div className="flex items-center gap-3 rounded-lg border p-3">
+                        <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                        <div>
+                          <p className="text-sm text-muted-foreground">SĐT phụ huynh</p>
+                          <a className="font-medium hover:underline" href={`tel:${selectedStudent.parent_phone}`}>
+                            {selectedStudent.parent_phone}
+                          </a>
+                        </div>
+                      </div>
+                    )}
                     {selectedStudent.phone && (
                       <div className="flex items-center gap-3 rounded-lg border p-3">
-                        <Phone className="h-5 w-5 text-muted-foreground" />
+                        <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                         <div>
-                          <p className="text-sm text-muted-foreground">Số điện thoại</p>
-                          <p className="font-medium">{selectedStudent.phone}</p>
+                          <p className="text-sm text-muted-foreground">SĐT học viên</p>
+                          <a className="font-medium hover:underline" href={`tel:${selectedStudent.phone}`}>
+                            {selectedStudent.phone}
+                          </a>
                         </div>
                       </div>
                     )}

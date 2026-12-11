@@ -116,9 +116,9 @@ export function ImportStudentsDialog({
 
   const downloadStudentTemplate = () => {
     const template =
-      'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ\n' +
-      '1,Giuse,Nguyễn Văn A,Nam,15/05/2012,123 Đường ABC\n' +
-      '2,Maria,Trần Thị B,Nữ,20/10/2012,456 Đường XYZ';
+      'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ,SĐT học viên,SĐT phụ huynh\n' +
+      '1,Giuse,Nguyễn Văn A,Nam,15/05/2012,123 Đường ABC,0912345678,0901234567\n' +
+      '2,Maria,Trần Thị B,Nữ,20/10/2012,456 Đường XYZ,,0987654321';
     const blob = new Blob(['\ufeff' + template], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -189,6 +189,8 @@ export function ImportStudentsDialog({
         gender: row.gender!,
         birth_date: row.birth_date,
         address: row.address,
+        phone: row.phone,
+        parent_phone: row.parent_phone,
         class_id: selectedClassId,
       }));
 
@@ -231,8 +233,8 @@ export function ImportStudentsDialog({
         <DialogHeader>
           <DialogTitle>Nhập danh sách đoàn viên</DialogTitle>
           <DialogDescription>
-            Chọn file CSV có các cột: STT, Tên Thánh, Họ và Tên, Giới Tính, Ngày Sinh (dd/mm/yyyy), Địa Chỉ.
-            Dòng đầu là tiêu đề. Tất cả đoàn viên được thêm vào chi đoàn đang chọn.
+            Chọn file CSV có các cột: STT, Tên Thánh, Họ và Tên, Giới Tính, Ngày Sinh (dd/mm/yyyy), Địa Chỉ,
+            và tùy chọn SĐT học viên, SĐT phụ huynh. Dòng đầu là tiêu đề. Tất cả đoàn viên được thêm vào chi đoàn đang chọn.
             Dòng trùng hoặc có lỗi sẽ được bỏ qua.
           </DialogDescription>
         </DialogHeader>
@@ -285,6 +287,8 @@ export function ImportStudentsDialog({
                     <TableHead>Giới tính</TableHead>
                     <TableHead>Ngày sinh</TableHead>
                     <TableHead>Địa chỉ</TableHead>
+                    <TableHead>SĐT HV</TableHead>
+                    <TableHead>SĐT phụ huynh</TableHead>
                     <TableHead>Kết quả</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -307,6 +311,8 @@ export function ImportStudentsDialog({
                         {row.birth_date ? row.birth_date.split('-').reverse().join('/') : '-'}
                       </TableCell>
                       <TableCell className="max-w-[180px] truncate">{row.address || '-'}</TableCell>
+                      <TableCell>{row.phone || '-'}</TableCell>
+                      <TableCell>{row.parent_phone || '-'}</TableCell>
                       <TableCell>
                         {status.kind === 'valid' && <Badge variant="present">Hợp lệ</Badge>}
                         {status.kind === 'duplicate' && (
