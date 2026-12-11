@@ -33,6 +33,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useClasses } from '@/hooks/useClasses';
 import { useStudents } from '@/hooks/useStudents';
+import { useMyProfile } from '@/hooks/useMyProfile';
 import { supabase } from '@/integrations/supabase/client';
 import { Calendar, CheckCircle2, XCircle, AlertCircle, Save, Users, Church, Loader2, Database, Download, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
@@ -87,8 +88,9 @@ function formatDateToYYYYMMDD(date: Date): string {
 }
 
 export default function Attendance() {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
   const queryClient = useQueryClient();
+  const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
   const [selectedClass, setSelectedClass] = useState<string>('');
   
@@ -115,6 +117,11 @@ export default function Attendance() {
 
   const classStudents = students || [];
   const selectedClassInfo = classes?.find(c => c.id === selectedClass);
+
+  // Admins record every class. Everyone else records only the classes they teach.
+  // (A branch leader can view the other classes of the branch, but the database refuses their edits.)
+  const canManageSelectedClass =
+    userRole === 'admin' || !!myProfile?.classes.some(c => c.id === selectedClass);
 
   const years = [currentYear - 1, currentYear, currentYear + 1];
   const months = [
@@ -552,7 +559,9 @@ export default function Attendance() {
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      {isAttending ? (
+                      {!canManageSelectedClass ? (
+                        <Badge variant="outline">{'Ch\u1EC9 xem'}</Badge>
+                      ) : isAttending ? (
                         <>
                           <Button variant="outline" onClick={() => setIsAttending(false)} disabled={isSaving}>
                             Hủy
@@ -734,7 +743,9 @@ export default function Attendance() {
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      {isMassRecording ? (
+                      {!canManageSelectedClass ? (
+                        <Badge variant="outline">{'Ch\u1EC9 xem'}</Badge>
+                      ) : isMassRecording ? (
                         <>
                           <Button variant="outline" onClick={() => setIsMassRecording(false)} disabled={isSaving}>
                             Hủy
