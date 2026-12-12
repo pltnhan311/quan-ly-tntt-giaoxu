@@ -25,7 +25,7 @@ import {
 import { Link } from 'react-router-dom';
 import { addDays, format, isWithinInterval, startOfDay } from 'date-fns';
 import { vi } from 'date-fns/locale';
-import { useClassSchedules, useParishEvents } from '@/hooks/useSchedule';
+import { useParishEvents } from '@/hooks/useSchedule';
 
 const BRANCH_ORDER: Record<string, number> = {
   'Chiên Con': 1,
@@ -73,7 +73,6 @@ export default function Dashboard() {
   const { data: branches, isLoading: branchesLoading } = useBranches(activeYear?.id);
   const { data: myBranch, isLoading: myBranchLoading } = useMyBranch();
   const { data: materials, isLoading: materialsLoading } = useLearningMaterials();
-  const { data: classSchedules } = useClassSchedules();
   const { data: parishEvents } = useParishEvents();
 
   const isLoading = 
@@ -240,19 +239,10 @@ export default function Dashboard() {
   const upcomingSchedule = (() => {
     const today = startOfDay(new Date());
     const end = addDays(today, 7);
-    const items = (classSchedules || []).flatMap(schedule => {
-      const dates = Array.from({ length: 8 }, (_, index) => addDays(today, index));
-      return dates.filter(date => date.getDay() === schedule.weekday).map(date => ({
-        id: `${schedule.id}-${date.toISOString()}`,
-        date,
-        title: schedule.classes?.name || 'Chi đoàn',
-        time: `${schedule.start_time.slice(0, 5)} – ${schedule.end_time.slice(0, 5)}`,
-      }));
-    });
     const events = (parishEvents || [])
       .filter(event => isWithinInterval(new Date(`${event.event_date}T00:00:00`), { start: today, end }))
       .map(event => ({ id: event.id, date: new Date(`${event.event_date}T00:00:00`), title: event.title, time: event.start_time?.slice(0, 5) || 'Cả ngày' }));
-    return [...items, ...events].sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 5);
+    return events.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 5);
   })();
 
   return (

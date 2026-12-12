@@ -169,50 +169,6 @@ export type Database = {
           },
         ]
       }
-      class_schedules: {
-        Row: {
-          class_id: string
-          created_at: string
-          end_time: string
-          id: string
-          is_active: boolean
-          note: string | null
-          start_time: string
-          updated_at: string
-          weekday: number
-        }
-        Insert: {
-          class_id: string
-          created_at?: string
-          end_time: string
-          id?: string
-          is_active?: boolean
-          note?: string | null
-          start_time: string
-          updated_at?: string
-          weekday: number
-        }
-        Update: {
-          class_id?: string
-          created_at?: string
-          end_time?: string
-          id?: string
-          is_active?: boolean
-          note?: string | null
-          start_time?: string
-          updated_at?: string
-          weekday?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "class_schedules_class_id_fkey"
-            columns: ["class_id"]
-            isOneToOne: false
-            referencedRelation: "classes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       parish_events: {
         Row: {
           created_at: string
@@ -251,53 +207,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      schedule_exceptions: {
-        Row: {
-          class_id: string
-          created_at: string
-          created_by: string | null
-          end_time: string | null
-          exception_type: string
-          id: string
-          new_date: string | null
-          note: string | null
-          original_date: string
-          start_time: string | null
-        }
-        Insert: {
-          class_id: string
-          created_at?: string
-          created_by?: string | null
-          end_time?: string | null
-          exception_type: string
-          id?: string
-          new_date?: string | null
-          note?: string | null
-          original_date: string
-          start_time?: string | null
-        }
-        Update: {
-          class_id?: string
-          created_at?: string
-          created_by?: string | null
-          end_time?: string | null
-          exception_type?: string
-          id?: string
-          new_date?: string | null
-          note?: string | null
-          original_date?: string
-          start_time?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "schedule_exceptions_class_id_fkey"
-            columns: ["class_id"]
-            isOneToOne: false
-            referencedRelation: "classes"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       catechists: {
         Row: {
