@@ -25,9 +25,19 @@ export interface ClassInfo {
     catechists: {
       id: string;
       name: string;
+      is_active?: boolean;
     };
   }[];
   students?: { count: number }[];
+}
+
+// A catechist who has left (is_active = false) is no longer shown as in charge of a class.
+// Their assignment is kept, so it comes back if they are restored.
+function keepActiveCatechists<T extends { class_catechists?: Array<{ catechists: { is_active?: boolean } | null }> }>(cls: T): T {
+  return {
+    ...cls,
+    class_catechists: cls.class_catechists?.filter(cc => cc.catechists?.is_active !== false),
+  };
 }
 
 export function useClasses(academicYearId?: string, branchId?: string) {
@@ -51,7 +61,8 @@ export function useClasses(academicYearId?: string, branchId?: string) {
             is_primary,
             catechists (
               id,
-              name
+              name,
+              is_active
             )
           ),
           students (count)
@@ -72,7 +83,7 @@ export function useClasses(academicYearId?: string, branchId?: string) {
         throw error;
       }
 
-      return data as ClassInfo[];
+      return (data as ClassInfo[]).map(keepActiveCatechists);
     },
   });
 }
@@ -96,7 +107,8 @@ export function useClass(id: string) {
               id,
               name,
               phone,
-              email
+              email,
+              is_active
             )
           )
         `)
@@ -107,7 +119,7 @@ export function useClass(id: string) {
         throw error;
       }
 
-      return data;
+      return data ? keepActiveCatechists(data) : data;
     },
     enabled: !!id,
   });

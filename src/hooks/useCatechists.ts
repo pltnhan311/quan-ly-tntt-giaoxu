@@ -35,9 +35,10 @@ export interface Catechist {
   }[];
 }
 
-export function useCatechists() {
+// By default the catechists still in service. Pass 'inactive' for the ones who left.
+export function useCatechists(status: 'active' | 'inactive' = 'active') {
   return useQuery({
-    queryKey: ['catechists'],
+    queryKey: ['catechists', status],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('catechists')
@@ -53,7 +54,7 @@ export function useCatechists() {
             )
           )
         `)
-        .eq('is_active', true)
+        .eq('is_active', status === 'active')
         .order('name');
 
       if (error) throw error;
@@ -150,6 +151,7 @@ export function useUpdateCatechist() {
   });
 }
 
+// Lets a catechist go: the login is blocked and they disappear from the lists, but nothing is deleted.
 export function useDeleteCatechist() {
   const queryClient = useQueryClient();
 
@@ -164,11 +166,36 @@ export function useDeleteCatechist() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['catechists'] });
-      toast.success('Đã xóa giáo lý viên thành công');
+      queryClient.invalidateQueries({ queryKey: ['classes'] });
+      toast.success('Đã cho giáo lý viên nghỉ');
     },
     onError: (error) => {
-      console.error('Error deleting catechist:', error);
-      toast.error('Không thể xóa giáo lý viên');
+      console.error('Error deactivating catechist:', error);
+      toast.error('Không thể cho giáo lý viên nghỉ');
+    },
+  });
+}
+
+export function useRestoreCatechist() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (user_id: string) => {
+      const { data, error } = await supabase.functions.invoke('deactivate-user', {
+        body: { user_id, active: true },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['catechists'] });
+      queryClient.invalidateQueries({ queryKey: ['classes'] });
+      toast.success('Đã khôi phục giáo lý viên');
+    },
+    onError: (error) => {
+      console.error('Error restoring catechist:', error);
+      toast.error('Không thể khôi phục giáo lý viên');
     },
   });
 }

@@ -737,6 +737,13 @@ export type Database = {
         Args: { p_class_id: string }
         Returns: undefined
       }
+      get_staff_roles: {
+        Args: never
+        Returns: {
+          user_id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       get_led_branches: {
         Args: { _user_id: string }
         Returns: string[]
