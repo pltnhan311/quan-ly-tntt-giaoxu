@@ -34,33 +34,21 @@ export function useUsers() {
 
       if (catechistsError) throw catechistsError;
 
-      // Combine all users with roles
-      const usersWithRoles: UserWithRole[] = (roles || []).map(roleRecord => {
+      // Only people with an active profile; deactivated catechists are managed on the Catechists page.
+      const usersWithRoles: UserWithRole[] = [];
+      for (const roleRecord of roles || []) {
         const catechist = catechists?.find(c => c.user_id === roleRecord.user_id);
-
-        if (catechist) {
-          return {
-            id: catechist.id,
-            user_id: catechist.user_id!,
-            name: catechist.name,
-            email: catechist.email,
-            phone: catechist.phone,
-            role: roleRecord.role as AppRole,
-            created_at: roleRecord.created_at,
-          };
-        } else {
-          // User has role but no profile (shouldn't happen normally)
-          return {
-            id: roleRecord.id,
-            user_id: roleRecord.user_id,
-            name: 'Unknown User',
-            email: null,
-            phone: null,
-            role: roleRecord.role as AppRole,
-            created_at: roleRecord.created_at,
-          };
-        }
-      });
+        if (!catechist) continue;
+        usersWithRoles.push({
+          id: catechist.id,
+          user_id: catechist.user_id!,
+          name: catechist.name,
+          email: catechist.email,
+          phone: catechist.phone,
+          role: roleRecord.role as AppRole,
+          created_at: roleRecord.created_at,
+        });
+      }
 
       return usersWithRoles;
     },
@@ -76,84 +64,22 @@ export function useUpdateUserRole() {
         throw new Error('Trưởng ngành chỉ được cấp thông qua phân công ngành');
       }
 
-      // Get current role to check if we need to sync catechists
-      const { data: currentRole } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .single();
-
-      // Update role
       const { error: roleError } = await supabase
         .from('user_roles')
         .update({ role: newRole })
         .eq('user_id', userId);
 
       if (roleError) throw roleError;
-
-      // Sync with catechists table
-      if (newRole === 'glv' || newRole === 'admin' || newRole === 'truong_nganh') {
-        // If new role is glv/admin/truong_nganh, ensure catechist record exists
-        const { data: catechist } = await supabase
-          .from('catechists')
-          .select('*')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-        if (!catechist) {
-          // Create catechist record if doesn't exist
-          const { error: catechistError } = await supabase
-            .from('catechists')
-            .insert({
-              user_id: userId,
-              name: 'Unknown User',
-              email: null,
-              is_active: true
-            });
-
-          if (catechistError) console.error('Error creating catechist:', catechistError);
-        } else {
-          // Reactivate if exists
-          const { error: reactivateError } = await supabase
-            .from('catechists')
-            .update({ is_active: true })
-            .eq('user_id', userId);
-
-          if (reactivateError) console.error('Error reactivating catechist:', reactivateError);
-        }
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users-with-roles'] });
       queryClient.invalidateQueries({ queryKey: ['catechists'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-roles'] });
       toast.success('Cập nhật vai trò thành công!');
     },
     onError: (error) => {
       console.error('Error updating role:', error);
       toast.error('Không thể cập nhật vai trò');
-    },
-  });
-}
-
-export function useDeleteUser() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (userId: string) => {
-      const { data, error } = await supabase.functions.invoke('deactivate-user', {
-        body: { user_id: userId },
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users-with-roles'] });
-      toast.success('Xóa người dùng thành công!');
-    },
-    onError: (error) => {
-      console.error('Error deleting user:', error);
-      toast.error('Không thể xóa người dùng');
     },
   });
 }
