@@ -41,20 +41,12 @@ import {
   termAverage,
 } from '@/lib/scoring';
 import { useAuth } from '@/contexts/AuthContext';
+import { ScoreBadge } from '@/components/scores/ScoreBadge';
 import { cn } from '@/lib/utils';
 import { Save, TrendingUp, Award, BookOpen, Loader2, Database, Users, Plus, Minus, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Tab = '1' | '2' | 'year';
-
-function ScoreBadge({ score }: { score: number | null }) {
-  if (score === null) return <span className="text-muted-foreground">-</span>;
-  const shown = round1(score);
-  if (shown >= 8) return <Badge variant="success">{shown}</Badge>;
-  if (shown >= 6.5) return <Badge variant="gold">{shown}</Badge>;
-  if (shown >= 5) return <Badge variant="warning">{shown}</Badge>;
-  return <Badge variant="destructive">{shown}</Badge>;
-}
 
 export default function Scores() {
   const { user, userRole } = useAuth();
