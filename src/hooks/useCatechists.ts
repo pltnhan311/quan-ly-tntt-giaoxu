@@ -129,7 +129,6 @@ export function useUpdateCatechist() {
         .from('catechists')
         .update({
           name: updates.name,
-          email: updates.email,
           phone: updates.phone,
           address: updates.address,
           baptism_name: updates.baptism_name,

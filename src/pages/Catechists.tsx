@@ -149,7 +149,6 @@ export default function Catechists() {
     updateCatechist.mutate({
       user_id: editingCatechist.user_id,
       name: editingCatechist.name,
-      email: editingCatechist.email,
       phone: editingCatechist.phone,
       baptism_name: editingCatechist.baptism_name,
       address: editingCatechist.address,
@@ -549,8 +548,11 @@ export default function Catechists() {
                     <Input
                       type="email"
                       value={editingCatechist.email || ''}
-                      onChange={(e) => setEditingCatechist({ ...editingCatechist, email: e.target.value })}
+                      disabled
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Email là tên đăng nhập nên không sửa được. Nếu nhập sai, hãy cho nghỉ và tạo lại tài khoản.
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label>Số điện thoại</Label>
