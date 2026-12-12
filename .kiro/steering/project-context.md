@@ -86,11 +86,11 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
 **Đã xong:** sửa các lỗi bảo mật và phân quyền; điểm danh gộp một bảng; điểm số theo học kỳ và số bài kiểm tra linh hoạt; báo cáo; Đoàn viên (cho nghỉ/khôi phục, nhập CSV, tìm mọi lớp, phân trang, SĐT phụ huynh);
 hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa chi đoàn trống; bảo vệ dữ liệu lịch sử; khung giao diện không chớp; tải trang theo nhu cầu.
 
-**Giáo lý viên (đã rà soát):** danh sách ai cũng xem được; vai trò admin/Trưởng Ngành lấy qua RPC `get_staff_roles()` (migration 012); admin không tính vào thẻ thống kê, Trưởng Ngành tính là GLV; Cho nghỉ có hộp xác nhận, admin xem được GLV đã nghỉ và Khôi phục; GLV đã nghỉ bị ẩn khỏi 'phụ trách' của chi đoàn; tìm kiếm không phân biệt dấu (`src/lib/search.ts`). Email là tên đăng nhập nên khóa, không sửa được sau khi tạo (nhập sai thì cho nghỉ và tạo lại; nếu sau này cần thì làm edge function đổi email Auth). Còn treo: thông báo lỗi chi tiết khi import GLV (tạm hoãn).
+**Giáo lý viên (đã rà soát):** danh sách ai cũng xem được; vai trò admin/Trưởng Ngành lấy qua RPC `get_staff_roles()` (migration 012); admin không tính vào thẻ thống kê, Trưởng Ngành tính là GLV; Cho nghỉ có hộp xác nhận, admin xem được GLV đã nghỉ và Khôi phục; GLV đã nghỉ bị ẩn khỏi 'phụ trách' của chi đoàn; tìm kiếm không phân biệt dấu (`src/lib/search.ts`). Email là tên đăng nhập nên khóa, không sửa được sau khi tạo (nhập sai thì cho nghỉ và tạo lại; nếu sau này cần thì làm edge function đổi email Auth).
 
 **Người dùng (đã rà soát):** chỉ để đổi vai trò Admin/GLV (admin only); không có nút xóa (cho nghỉ/khôi phục ở trang Giáo lý viên); chỉ hiện tài khoản đang hoạt động; không tự đổi vai trò của mình; đổi vai trò có hộp xác nhận; có tìm kiếm không dấu. Hook không còn tự tạo hồ sơ 'Unknown User' hay bật lại tài khoản. Chưa có chặn ở DB cho việc tự hạ quyền (chỉ chặn ở UI).
 
-**Lịch sinh hoạt (đã rà soát):** chỉ còn sự kiện chung của xứ đoàn (`parish_events`, admin quản lý, staff xem), xem theo Tuần/Tháng. Đã bỏ lịch định kỳ chi đoàn và nghỉ/dời lịch (migration 013 xóa bảng `class_schedules`, `schedule_exceptions`). Tổng quan hiện 'sự kiện sắp tới'. Dòng giờ mặc định 'CN | 9:00 - 10:30' ở danh sách chi đoàn trên Tổng quan tạm giữ; giờ học sau này sẽ cấu hình chung cho cả xứ đoàn.
+**Lịch sinh hoạt (đã rà soát):** chỉ còn sự kiện chung của xứ đoàn (`parish_events`, admin quản lý, staff xem), xem theo Tuần/Tháng. Đã bỏ lịch định kỳ chi đoàn và nghỉ/dời lịch (migration 013 xóa bảng `class_schedules`, `schedule_exceptions`). Tổng quan hiện 'sự kiện sắp tới'. Giờ sinh hoạt chung nay cấu hình ở trang Cài đặt.
 
 **Niên khóa (đã sửa phần cơ bản):** có Sửa (tên/ngày), kiểm tra ngày kết thúc sau ngày bắt đầu và không trùng tên, kích hoạt niên khóa có hộp xác nhận và chạy qua RPC `set_active_academic_year` (atomic, admin), số chi đoàn/đoàn viên lấy từ RPC `get_academic_year_counts` (migration 014), bỏ hiệu ứng. **Tạm bỏ qua (user quyết):** chức năng chuyển lên lớp đầu năm (hiện: hiện sang niên khóa mới phải tạo lại chi đoàn và nhập đoàn viên bằng CSV).
 
@@ -100,12 +100,14 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Chưa rà soát:** đã rà soát hết các module chính.
 
-**Đã thấy, chưa xử lý:**
-- Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
-- Niên khóa: mục menu "Chỉnh sửa" chưa gắn chức năng. "Cài đặt" chỉ nhập GLV và lớp, không nhập đoàn viên.
-- Nhập CSV: chưa có cột Lớp để nhập nhiều lớp một file; giới hạn 500 dòng.
+**Có thể xem xét làm (chưa ưu tiên, user thấy hiện tại tạm ổn):**
+- Chuyển lên lớp đầu năm: chuyển đoàn viên từ chi đoàn niên khóa cũ sang chi đoàn niên khóa mới (hiện phải tạo lại chi đoàn và nhập đoàn viên bằng CSV).
+- Nhập đoàn viên CSV nhiều chi đoàn trong một file (thêm cột Lớp); hiện mỗi lần một chi đoàn, giới hạn 500 dòng.
+- Xuất Excel ở trang Báo cáo.
+- Thông báo lỗi chi tiết từng dòng khi import GLV.
+- Đổi email đăng nhập của GLV bằng edge function (hiện email bị khóa, nhập sai thì cho nghỉ và tạo lại).
+- Chặn ở DB việc admin tự hạ quyền của mình (hiện chỉ chặn ở UI).
 - Lịch sử xếp lớp của em đã nghỉ vẫn ghi "Hiện tại" (chỉ cập nhật khi đổi lớp).
-- Một số trang còn hiệu ứng hiện dần từng hàng (`animationDelay`) ở Chi đoàn, Giáo lý viên, Tổng quan, Niên khóa.
-
+- Trang Chi đoàn còn hiệu ứng hiện dần từng thẻ (`animationDelay`).
 **Người dùng đã chọn bỏ qua:** `npm audit` (35 cảnh báo, rủi ro thực tế thấp), bật `strict` của TypeScript (còn khoảng 57 lỗi), lỗi ESLint cũ,
 mật khẩu mặc định `123456` của GLV (chưa đổi), phân biệt "vắng" với "chưa điểm danh" trong CSV, đổi mật khẩu và ảnh đại diện trong hồ sơ.
