@@ -69,6 +69,9 @@ export function useClasses(academicYearId?: string, branchId?: string) {
         `)
         .order('name');
 
+      // Count only students still in the class (not those who left).
+      query = query.eq('students.is_active', true);
+
       if (academicYearId) {
         query = query.eq('academic_year_id', academicYearId);
       }

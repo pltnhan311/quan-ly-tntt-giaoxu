@@ -658,6 +658,16 @@ export type Database = {
         Args: { _year_id: string }
         Returns: undefined
       }
+      get_latest_attendance_summary: {
+        Args: never
+        Returns: {
+          attendance_date: string
+          class_id: string
+          present_count: number
+          recorded_count: number
+          student_count: number
+        }[]
+      }
       get_staff_roles: {
         Args: never
         Returns: {

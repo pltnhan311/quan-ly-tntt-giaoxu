@@ -43,26 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-
-const BRANCH_COLORS: Record<string, string> = {
-  'Chiên Con': 'bg-pink-100 text-pink-800 border-pink-200',
-  'Ấu Nhi': 'bg-green-100 text-green-800 border-green-200',
-  'Thiếu Nhi': 'bg-blue-200 text-blue-900 border-blue-300',
-  'Nghĩa Sĩ': 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  'Hiệp Sĩ': 'bg-[#f3e5d8] text-[#8b5e3c] border-[#dfc2a5]',
-  'Dự Trưởng': 'bg-red-100 text-red-800 border-red-200',
-  'Huynh Trưởng': 'bg-red-100 text-red-800 border-yellow-400',
-};
-
-const BRANCH_ORDER: Record<string, number> = {
-  'Chiên Con': 1,
-  'Ấu Nhi': 2,
-  'Thiếu Nhi': 3,
-  'Nghĩa Sĩ': 4,
-  'Hiệp Sĩ': 5,
-  'Dự Trưởng': 6,
-  'Huynh Trưởng': 7,
-};
+import { BRANCH_COLORS, BRANCH_ORDER } from '@/lib/branches';
 
 export default function AcademicYears() {
   const { data: academicYears, isLoading } = useAcademicYears();
