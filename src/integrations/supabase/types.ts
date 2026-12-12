@@ -646,6 +646,18 @@ export type Database = {
         Args: { p_class_id: string }
         Returns: undefined
       }
+      get_academic_year_counts: {
+        Args: never
+        Returns: {
+          academic_year_id: string
+          class_count: number
+          student_count: number
+        }[]
+      }
+      set_active_academic_year: {
+        Args: { _year_id: string }
+        Returns: undefined
+      }
       get_staff_roles: {
         Args: never
         Returns: {

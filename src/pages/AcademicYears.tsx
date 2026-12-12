@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useAcademicYears, useCreateAcademicYear, useUpdateAcademicYear, useDeleteAcademicYear } from '@/hooks/useAcademicYears';
+import { useAcademicYears, useCreateAcademicYear, useUpdateAcademicYear, useDeleteAcademicYear, useAcademicYearCounts, useSetActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { useClasses } from '@/hooks/useClasses';
 import {
   AlertDialog,
@@ -26,7 +26,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useStudents } from '@/hooks/useStudents';
 import { useBranches, useAssignBranchLeader } from '@/hooks/useBranches';
 import { useCatechists } from '@/hooks/useCatechists';
 import { Plus, Calendar, Users, GraduationCap, MoreVertical, Pencil, Trash2, Loader2, Database, ChevronDown, ChevronRight, UserCheck } from 'lucide-react';
@@ -68,14 +67,17 @@ const BRANCH_ORDER: Record<string, number> = {
 export default function AcademicYears() {
   const { data: academicYears, isLoading } = useAcademicYears();
   const { data: classes } = useClasses();
-  const { data: students } = useStudents();
+  const { data: yearCounts } = useAcademicYearCounts();
   const { data: catechists } = useCatechists();
   const createAcademicYear = useCreateAcademicYear();
   const updateAcademicYear = useUpdateAcademicYear();
   const deleteAcademicYear = useDeleteAcademicYear();
   const assignBranchLeader = useAssignBranchLeader();
+  const setActiveYear = useSetActiveAcademicYear();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingYearId, setEditingYearId] = useState<string | null>(null);
+  const [yearToActivate, setYearToActivate] = useState<{ id: string; name: string } | null>(null);
   const [yearToDelete, setYearToDelete] = useState<{ id: string; name: string } | null>(null);
   const [expandedYearId, setExpandedYearId] = useState<string | null>(null);
   const [newYear, setNewYear] = useState({
@@ -87,29 +89,58 @@ export default function AcademicYears() {
   // Branches for expanded year
   const { data: expandedBranches } = useBranches(expandedYearId ?? undefined);
 
-  const handleCreateYear = async () => {
-    if (!newYear.name || !newYear.start_date || !newYear.end_date) {
+  const openCreateDialog = () => {
+    setEditingYearId(null);
+    setNewYear({ name: '', start_date: '', end_date: '' });
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (year: { id: string; name: string; start_date: string; end_date: string }) => {
+    setEditingYearId(year.id);
+    setNewYear({ name: year.name, start_date: year.start_date, end_date: year.end_date });
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveYear = () => {
+    const name = newYear.name.trim();
+    if (!name || !newYear.start_date || !newYear.end_date) {
       toast.error('Vui lòng điền đầy đủ thông tin');
       return;
     }
+    if (newYear.end_date <= newYear.start_date) {
+      toast.error('Ngày kết thúc phải sau ngày bắt đầu');
+      return;
+    }
+    const duplicate = (academicYears || []).some(
+      year => year.id !== editingYearId && year.name.trim().toLowerCase() === name.toLowerCase(),
+    );
+    if (duplicate) {
+      toast.error(`Niên khóa "${name}" đã tồn tại`);
+      return;
+    }
 
-    createAcademicYear.mutate({
-      name: newYear.name,
-      start_date: newYear.start_date,
-      end_date: newYear.end_date,
-      is_active: !academicYears || academicYears.length === 0,
-    }, {
-      onSuccess: () => {
-        setNewYear({ name: '', start_date: '', end_date: '' });
-        setIsDialogOpen(false);
-      }
-    });
+    const onSuccess = () => {
+      setNewYear({ name: '', start_date: '', end_date: '' });
+      setEditingYearId(null);
+      setIsDialogOpen(false);
+    };
+
+    if (editingYearId) {
+      updateAcademicYear.mutate({ id: editingYearId, name, start_date: newYear.start_date, end_date: newYear.end_date }, { onSuccess });
+    } else {
+      createAcademicYear.mutate({
+        name,
+        start_date: newYear.start_date,
+        end_date: newYear.end_date,
+        is_active: !academicYears || academicYears.length === 0,
+      }, { onSuccess });
+    }
   };
 
-  const handleSetActive = (id: string) => {
-    updateAcademicYear.mutate({ id, is_active: true });
+  const handleConfirmActivate = () => {
+    if (yearToActivate) setActiveYear.mutate(yearToActivate.id);
+    setYearToActivate(null);
   };
-
   const handleDelete = (id: string) => {
     deleteAcademicYear.mutate(id);
   };
@@ -122,15 +153,7 @@ export default function AcademicYears() {
     });
   };
 
-  const getYearStats = (yearId: string) => {
-    const yearClasses = (classes || []).filter(c => c.academic_year_id === yearId);
-    const classIds = yearClasses.map(c => c.id);
-    const yearStudents = (students || []).filter(s => s.class_id && classIds.includes(s.class_id));
-    return {
-      classCount: yearClasses.length,
-      studentCount: yearStudents.length
-    };
-  };
+  const getYearStats = (yearId: string) => yearCounts?.get(yearId) ?? { classCount: 0, studentCount: 0 };
 
   const handleAssignLeader = (branchId: string, catechistId: string | null) => {
     assignBranchLeader.mutate({
@@ -152,18 +175,20 @@ export default function AcademicYears() {
               Tổng cộng {academicYears?.length || 0} niên khóa
             </p>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if (!open) setEditingYearId(null); }}>
             <DialogTrigger asChild>
-              <Button variant="gold" className="h-11">
+              <Button variant="gold" className="h-11" onClick={openCreateDialog}>
                 <Plus className="mr-2 h-4 w-4" />
                 Tạo niên khóa
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Tạo niên khóa mới</DialogTitle>
+                <DialogTitle>{editingYearId ? 'Sửa niên khóa' : 'Tạo niên khóa mới'}</DialogTitle>
                 <DialogDescription>
-                  Nhập thông tin niên khóa mới. Hệ thống sẽ tự động tạo 6 ngành: Chiên Con, Ấu Nhi, Thiếu Nhi, Nghĩa Sĩ, Hiệp Sĩ, Dự Trưởng.
+                  {editingYearId
+                    ? 'Sửa tên và thời gian của niên khóa. Các ngành và chi đoàn không thay đổi.'
+                    : 'Nhập thông tin niên khóa mới. Hệ thống sẽ tự động tạo 6 ngành: Chiên Con, Ấu Nhi, Thiếu Nhi, Nghĩa Sĩ, Hiệp Sĩ, Dự Trưởng.'}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
@@ -201,14 +226,14 @@ export default function AcademicYears() {
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Hủy
                 </Button>
-                <Button onClick={handleCreateYear} disabled={createAcademicYear.isPending}>
-                  {createAcademicYear.isPending ? (
+                <Button onClick={handleSaveYear} disabled={createAcademicYear.isPending || updateAcademicYear.isPending}>
+                  {createAcademicYear.isPending || updateAcademicYear.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Đang tạo...
                     </>
                   ) : (
-                    'Tạo niên khóa'
+                    editingYearId ? 'Lưu thay đổi' : 'Tạo niên khóa'
                   )}
                 </Button>
               </DialogFooter>
@@ -223,15 +248,13 @@ export default function AcademicYears() {
           </div>
         ) : academicYears && academicYears.length > 0 ? (
           <div className="space-y-4">
-            {academicYears.map((year, index) => {
+            {academicYears.map((year) => {
               const stats = getYearStats(year.id);
               const isExpanded = expandedYearId === year.id;
               return (
                 <Card 
                   key={year.id} 
                   variant={year.is_active ? 'gold' : 'elevated'}
-                  className="animate-fade-in"
-                  style={{ animationDelay: `${index * 100}ms` }}
                 >
                   <CardHeader className="flex flex-col gap-4 pb-3 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
                     <div className="flex-1">
@@ -267,12 +290,12 @@ export default function AcademicYears() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           {!year.is_active && (
-                            <DropdownMenuItem onClick={() => handleSetActive(year.id)}>
+                            <DropdownMenuItem onClick={() => setYearToActivate({ id: year.id, name: year.name })}>
                               <Calendar className="mr-2 h-4 w-4" />
                               Kích hoạt
                             </DropdownMenuItem>
                           )}
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openEditDialog(year)}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Chỉnh sửa
                           </DropdownMenuItem>
@@ -380,7 +403,7 @@ export default function AcademicYears() {
               <p className="text-muted-foreground text-center mb-4">
                 Bắt đầu bằng việc tạo niên khóa đầu tiên. Hệ thống sẽ tự động tạo 6 ngành!
               </p>
-              <Button variant="gold" onClick={() => setIsDialogOpen(true)}>
+              <Button variant="gold" onClick={openCreateDialog}>
                 <Plus className="mr-2 h-4 w-4" />
                 Tạo niên khóa đầu tiên
               </Button>
@@ -388,6 +411,22 @@ export default function AcademicYears() {
           </Card>
         )}
 
+        {/* Confirm: switch the active academic year */}
+        <AlertDialog open={!!yearToActivate} onOpenChange={(open) => !open && setYearToActivate(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Chuyển sang niên khóa {yearToActivate?.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Niên khóa này sẽ trở thành niên khóa hoạt động. Các trang Chi đoàn, Đoàn viên, Điểm danh, Điểm số
+                và Báo cáo sẽ mặc định hiển thị dữ liệu của niên khóa này. Dữ liệu các niên khóa khác không bị mất.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogAction onClick={handleConfirmActivate}>Chuyển niên khóa</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         {/* Confirm: delete an academic year */}
         <AlertDialog open={!!yearToDelete} onOpenChange={(open) => !open && setYearToDelete(null)}>
           <AlertDialogContent>
