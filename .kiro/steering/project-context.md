@@ -51,6 +51,7 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
   Trang Điểm số có tab Học kỳ 1, Học kỳ 2, Cả năm; nhập cả tab một lần rồi lưu nguyên khối (`save_class_scores`), khi đang nhập thì khóa tab và ô chọn lớp.
   Admin và GLV dạy lớp đó thêm/bớt cột bài kiểm tra (`set_class_test_count`); cột đã có điểm thì không bớt được. Chưa có xếp loại, xuất Excel, in phiếu điểm (chưa cần).
   Điểm cũ đã chuyển: Thuyết trình thành Kiểm tra 1, Thi thành Cuối kỳ; cột `type` cũ vẫn giữ để lùi được.
+- **Báo cáo:** mở cho admin (mọi lớp), trưởng ngành (các lớp trong ngành mình) và GLV (lớp mình dạy); phạm vi do database quyết định. Chuyên cần = số buổi có mặt / tổng buổi đã điểm danh, nên "Có phép" vẫn bị tính vào tổng (đã chốt). Xếp loại theo ĐTB cả năm: Giỏi từ 8, Khá từ 6,5, Trung bình từ 5, Yếu dưới 5. Em chưa có dữ liệu không tính vào trung bình lớp. Chưa có xuất Excel (đã bỏ nút giả), chưa có báo cáo cấp ngành hay danh sách em vắng nhiều.
 - **Dữ liệu lớn:** Supabase cắt ở 1000 dòng; dùng `fetchAllRows` (`src/lib/fetchAll.ts`) cho các bảng có thể lớn hơn.
 - **Giao diện:** `AppShell` giữ menu và header, trang tải lười (`React.lazy`). Thẻ số liệu theo kiểu ô biểu tượng nền nhạt + nhãn + con số trung tính.
 - **Chi đoàn:** bộ lọc niên khóa mặc định là niên khóa đang hoạt động, có dòng báo khi còn chi đoàn ở niên khóa khác.
@@ -82,10 +83,10 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
 - Dữ liệu thử (CSV các ngành Chiên Con, Thiếu, Nghĩa, Hiệp Sĩ, Dự Trưởng, 25 em mỗi lớp, tên giả) nằm ngoài repo; tạo lại được bằng script ghép tên ngẫu nhiên có seed.
 
 ## Tiến độ
-**Đã xong:** sửa các lỗi bảo mật và phân quyền; điểm danh gộp một bảng; điểm số theo học kỳ và số bài kiểm tra linh hoạt; Đoàn viên (cho nghỉ/khôi phục, nhập CSV, tìm mọi lớp, phân trang, SĐT phụ huynh);
+**Đã xong:** sửa các lỗi bảo mật và phân quyền; điểm danh gộp một bảng; điểm số theo học kỳ và số bài kiểm tra linh hoạt; báo cáo; Đoàn viên (cho nghỉ/khôi phục, nhập CSV, tìm mọi lớp, phân trang, SĐT phụ huynh);
 hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa chi đoàn trống; bảo vệ dữ liệu lịch sử; khung giao diện không chớp; tải trang theo nhu cầu.
 
-**Chưa rà soát (làm tiếp theo thứ tự này):** Báo cáo (tab điểm đã dùng cấu trúc mới, phần còn lại chưa rà), Giáo lý viên, Người dùng (trùng chức năng với Giáo lý viên, cân nhắc gộp),
+**Chưa rà soát (làm tiếp theo thứ tự này):** Giáo lý viên, Người dùng (trùng chức năng với Giáo lý viên, cân nhắc gộp),
 Lịch sinh hoạt, Tổng quan, Niên khóa, Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
