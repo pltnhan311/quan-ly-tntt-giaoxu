@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,8 @@ import { useStudents } from '@/hooks/useStudents';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
+import { useClassScores } from '@/hooks/useScores';
+import { buildScoreIndex, round1, studentAverages } from '@/lib/scoring';
 import { 
   BarChart3, 
   Users, 
@@ -82,22 +84,9 @@ export default function Reports() {
     enabled: classStudents.length > 0,
   });
 
-  // Fetch scores for selected class
-  const { data: scores } = useQuery({
-    queryKey: ['scores', selectedClass],
-    queryFn: async () => {
-      if (!selectedClass) return [];
-      return fetchAllRows((from, to) =>
-        supabase
-          .from('scores')
-          .select('*')
-          .eq('class_id', selectedClass)
-          .order('id')
-          .range(from, to)
-      );
-    },
-    enabled: !!selectedClass,
-  });
+  // Scores of the selected class (same data and cache as the Scores page)
+  const { data: scores } = useClassScores(selectedClass || undefined);
+  const scoreIndex = useMemo(() => buildScoreIndex(scores ?? []), [scores]);
 
   // Calculate attendance report
   const attendanceReport = classStudents.map(student => {
@@ -134,34 +123,15 @@ export default function Reports() {
     };
   });
 
-  // Calculate score report
+  // Term and year averages, calculated the same way as on the Scores page
   const scoreReport = classStudents.map(student => {
-    const studentScores = (scores || []).filter(s => s.student_id === student.id);
-    const pres1 = studentScores.find(s => s.type === 'presentation')?.score ?? null;
-    const pres2 = studentScores.find(s => s.type === 'presentation2')?.score ?? null;
-    const sem1 = studentScores.find(s => s.type === 'semester1')?.score ?? null;
-    const sem2 = studentScores.find(s => s.type === 'semester2')?.score ?? null;
-    
-    // HK1 Average
-    const valuesHK1 = [pres1, sem1].filter((v): v is number => v !== null);
-    const avgHK1 = valuesHK1.length > 0 ? valuesHK1.reduce((sum, v) => sum + v, 0) / valuesHK1.length : null;
-    
-    // HK2 Average
-    const valuesHK2 = [pres2, sem2].filter((v): v is number => v !== null);
-    const avgHK2 = valuesHK2.length > 0 ? valuesHK2.reduce((sum, v) => sum + v, 0) / valuesHK2.length : null;
-    
-    // Overall Average
-    const semesterAverages = [avgHK1, avgHK2].filter((v): v is number => v !== null);
-    const overallAvg = semesterAverages.length > 0 ? semesterAverages.reduce((sum, v) => sum + v, 0) / semesterAverages.length : null;
-    
+    const averages = studentAverages(scoreIndex, student.id);
     return {
       studentId: student.id,
       name: student.name,
-      presentation: pres1,
-      presentation2: pres2,
-      semester1: sem1,
-      semester2: sem2,
-      average: overallAvg !== null ? Number(overallAvg.toFixed(1)) : null
+      term1: averages.term1 !== null ? round1(averages.term1) : null,
+      term2: averages.term2 !== null ? round1(averages.term2) : null,
+      average: averages.year !== null ? round1(averages.year) : null
     };
   });
 
@@ -405,7 +375,7 @@ export default function Reports() {
                       Báo cáo điểm số - {selectedClassInfo?.name}
                     </CardTitle>
                     <CardDescription>
-                      Tổng hợp điểm thuyết trình và học kỳ
+                      Điểm trung bình các học kỳ và cả năm
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -416,11 +386,9 @@ export default function Reports() {
                           <TableRow>
                             <TableHead className="w-[60px]">STT</TableHead>
                             <TableHead>Họ và tên</TableHead>
-                            <TableHead className="text-center">Thuyết trình HK1</TableHead>
-                            <TableHead className="text-center">Thi HK1</TableHead>
-                            <TableHead className="text-center">Thuyết trình HK2</TableHead>
-                            <TableHead className="text-center">Thi HK2</TableHead>
-                            <TableHead className="text-center">ĐTB</TableHead>
+                            <TableHead className="text-center">ĐTB học kỳ 1</TableHead>
+                            <TableHead className="text-center">ĐTB học kỳ 2</TableHead>
+                            <TableHead className="text-center">ĐTB cả năm</TableHead>
                             <TableHead className="text-center">Xếp loại</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -429,10 +397,8 @@ export default function Reports() {
                             <TableRow key={row.studentId}>
                               <TableCell>{index + 1}</TableCell>
                               <TableCell className="font-medium">{row.name}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.presentation)}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.semester1)}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.presentation2)}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.semester2)}</TableCell>
+                              <TableCell className="text-center">{getScoreBadge(row.term1)}</TableCell>
+                              <TableCell className="text-center">{getScoreBadge(row.term2)}</TableCell>
                               <TableCell className="text-center">{row.average !== null ? getScoreBadge(row.average) : '-'}</TableCell>
                               <TableCell className="text-center">
                                 {row.average !== null ? (
