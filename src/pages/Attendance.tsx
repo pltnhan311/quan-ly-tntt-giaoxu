@@ -148,7 +148,7 @@ export default function Attendance() {
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [records, setRecords] = useState<SundayRecord[]>([]);
 
-  const { data: students, isLoading: studentsLoading } = useStudents(selectedClass || undefined);
+  const { data: students, isLoading: studentsLoading } = useStudents(selectedClass || undefined, 'active', !!selectedClass);
   const classStudents = students || [];
   const selectedClassInfo = classes?.find(c => c.id === selectedClass);
 
