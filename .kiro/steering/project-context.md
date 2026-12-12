@@ -88,7 +88,9 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Giáo lý viên (đã rà soát):** danh sách ai cũng xem được; vai trò admin/Trưởng Ngành lấy qua RPC `get_staff_roles()` (migration 012); admin không tính vào thẻ thống kê, Trưởng Ngành tính là GLV; Cho nghỉ có hộp xác nhận, admin xem được GLV đã nghỉ và Khôi phục; GLV đã nghỉ bị ẩn khỏi 'phụ trách' của chi đoàn; tìm kiếm không phân biệt dấu (`src/lib/search.ts`). Email là tên đăng nhập nên khóa, không sửa được sau khi tạo (nhập sai thì cho nghỉ và tạo lại; nếu sau này cần thì làm edge function đổi email Auth). Còn treo: thông báo lỗi chi tiết khi import GLV (tạm hoãn).
 
-**Chưa rà soát (làm tiếp theo thứ tự này):** Người dùng (khác Giáo lý viên: Giáo lý viên là danh bạ và phân công lớp, Người dùng là vai trò và khóa tài khoản, chỉ admin; không gộp),
+**Người dùng (đã rà soát):** chỉ để đổi vai trò Admin/GLV (admin only); không có nút xóa (cho nghỉ/khôi phục ở trang Giáo lý viên); chỉ hiện tài khoản đang hoạt động; không tự đổi vai trò của mình; đổi vai trò có hộp xác nhận; có tìm kiếm không dấu. Hook không còn tự tạo hồ sơ 'Unknown User' hay bật lại tài khoản. Chưa có chặn ở DB cho việc tự hạ quyền (chỉ chặn ở UI).
+
+**Chưa rà soát (làm tiếp theo thứ tự này):**
 Lịch sinh hoạt, Tổng quan, Niên khóa, Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
