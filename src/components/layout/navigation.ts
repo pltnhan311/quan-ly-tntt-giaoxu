@@ -57,7 +57,7 @@ export const navigationGroups: NavigationGroup[] = [
   {
     label: 'Phân tích',
     items: [
-      { icon: BarChart3, label: 'Báo cáo', path: '/reports', roles: ['admin', 'truong_nganh'] },
+      { icon: BarChart3, label: 'Báo cáo', path: '/reports', roles: staffRoles },
     ],
   },
   {

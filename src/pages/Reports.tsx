@@ -25,25 +25,22 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { useClassScores } from '@/hooks/useScores';
-import { buildScoreIndex, round1, studentAverages } from '@/lib/scoring';
+import { buildScoreIndex, rankOf, round1, studentAverages } from '@/lib/scoring';
+import { ScoreBadge } from '@/components/scores/ScoreBadge';
 import { 
   BarChart3, 
   Users, 
   TrendingUp, 
   Church,
-  Download,
   Loader2
 } from 'lucide-react';
-import { toast } from 'sonner';
 
 export default function Reports() {
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const { data: allStudents, isLoading: studentsLoading } = useStudents();
   const [selectedClass, setSelectedClass] = useState<string>('');
-
-  const classStudents = selectedClass 
-    ? (allStudents || []).filter(s => s.class_id === selectedClass)
-    : [];
+  // Only the chosen class is loaded, not every student of the parish.
+  const { data: students, isLoading: studentsLoading } = useStudents(selectedClass || undefined, 'active', !!selectedClass);
+  const classStudents = useMemo(() => students ?? [], [students]);
   const selectedClassInfo = classes?.find(c => c.id === selectedClass);
 
   // Fetch attendance records for selected class
@@ -67,7 +64,7 @@ export default function Reports() {
 
   // Fetch mass attendance for students in class
   const { data: massRecords } = useQuery({
-    queryKey: ['mass-attendance', selectedClass, classStudents.map(s => s.id)],
+    queryKey: ['mass-attendance', selectedClass, classStudents.length],
     queryFn: async () => {
       if (!classStudents.length) return [];
       const studentIds = classStudents.map(s => s.id);
@@ -135,18 +132,6 @@ export default function Reports() {
     };
   });
 
-  const handleExport = (type: string) => {
-    toast.success(`Đang xuất báo cáo ${type}...`);
-  };
-
-  const getScoreBadge = (score: number | null) => {
-    if (score === null) return <span className="text-muted-foreground">-</span>;
-    if (score >= 8) return <Badge variant="success">{score}</Badge>;
-    if (score >= 6.5) return <Badge variant="gold">{score}</Badge>;
-    if (score >= 5) return <Badge variant="warning">{score}</Badge>;
-    return <Badge variant="destructive">{score}</Badge>;
-  };
-
   const getAttendanceBadge = (rate: number) => {
     if (rate >= 90) return <Badge variant="success">{rate}%</Badge>;
     if (rate >= 75) return <Badge variant="gold">{rate}%</Badge>;
@@ -154,17 +139,12 @@ export default function Reports() {
     return <Badge variant="destructive">{rate}%</Badge>;
   };
 
-  // Calculate summary stats
-  const avgAttendance = attendanceReport.length > 0 
-    ? Math.round(attendanceReport.reduce((sum, r) => sum + r.attendanceRate, 0) / attendanceReport.length)
-    : 0;
-  const avgMassAttendance = massAttendanceReport.length > 0
-    ? Math.round(massAttendanceReport.reduce((sum, r) => sum + r.attendanceRate, 0) / massAttendanceReport.length)
-    : 0;
-  const validReportScores = scoreReport.filter((r): r is typeof r & { average: number } => r.average !== null);
-  const avgScore = validReportScores.length > 0
-    ? (validReportScores.reduce((sum, r) => sum + r.average, 0) / validReportScores.length).toFixed(1)
-    : '0';
+  // Class averages. A student with no data yet is left out instead of counting as 0.
+  const meanOf = (values: number[]) =>
+    values.length > 0 ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  const avgAttendance = meanOf(attendanceReport.filter(r => r.totalSessions > 0).map(r => r.attendanceRate));
+  const avgMassAttendance = meanOf(massAttendanceReport.filter(r => r.totalMasses > 0).map(r => r.attendanceRate));
+  const avgScore = meanOf(scoreReport.flatMap(r => (r.average !== null ? [r.average] : [])));
 
   const isLoading = classesLoading || studentsLoading;
 
@@ -195,15 +175,6 @@ export default function Reports() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button 
-                variant="outline" 
-                onClick={() => handleExport('Excel')}
-                disabled={!selectedClass}
-                className="h-11"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Xuất Excel
-              </Button>
             </div>
           </CardContent>
         </Card>
@@ -230,7 +201,7 @@ export default function Reports() {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">TB Chuyên cần</p>
-                    <p className="text-2xl font-bold">{avgAttendance}%</p>
+                    <p className="text-2xl font-bold">{avgAttendance === null ? '-' : Math.round(avgAttendance) + '%'}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -241,7 +212,7 @@ export default function Reports() {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">TB Tham dự lễ</p>
-                    <p className="text-2xl font-bold">{avgMassAttendance}%</p>
+                    <p className="text-2xl font-bold">{avgMassAttendance === null ? '-' : Math.round(avgMassAttendance) + '%'}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -252,7 +223,7 @@ export default function Reports() {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">ĐTB lớp</p>
-                    <p className="text-2xl font-bold">{avgScore}</p>
+                    <p className="text-2xl font-bold">{avgScore === null ? '-' : round1(avgScore)}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -397,15 +368,15 @@ export default function Reports() {
                             <TableRow key={row.studentId}>
                               <TableCell>{index + 1}</TableCell>
                               <TableCell className="font-medium">{row.name}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.term1)}</TableCell>
-                              <TableCell className="text-center">{getScoreBadge(row.term2)}</TableCell>
-                              <TableCell className="text-center">{row.average !== null ? getScoreBadge(row.average) : '-'}</TableCell>
+                              <TableCell className="text-center"><ScoreBadge score={row.term1} /></TableCell>
+                              <TableCell className="text-center"><ScoreBadge score={row.term2} /></TableCell>
+                              <TableCell className="text-center"><ScoreBadge score={row.average} /></TableCell>
                               <TableCell className="text-center">
                                 {row.average !== null ? (
-                                  <Badge variant={row.average >= 8 ? 'success' : row.average >= 6.5 ? 'gold' : 'secondary'}>
-                                    {row.average >= 8 ? 'Giỏi' : row.average >= 6.5 ? 'Khá' : 'TB'}
-                                  </Badge>
-                                ) : '-'}
+                                  <Badge variant={rankOf(row.average).tone}>{rankOf(row.average).label}</Badge>
+                                ) : (
+                                  '-'
+                                )}
                               </TableCell>
                             </TableRow>
                           ))}
