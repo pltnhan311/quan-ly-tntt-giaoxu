@@ -248,10 +248,6 @@ export default function Install() {
               <Check className="h-5 w-5 text-success" />
               <span className="text-sm">Tải nhanh hơn nhờ cache thông minh</span>
             </div>
-            <div className="flex items-center gap-3">
-              <Check className="h-5 w-5 text-success" />
-              <span className="text-sm">Nhận thông báo (sắp có)</span>
-            </div>
           </CardContent>
         </Card>
 

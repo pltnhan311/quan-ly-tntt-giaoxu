@@ -42,7 +42,7 @@ export const navigationGroups: NavigationGroup[] = [
     label: 'Nhân sự',
     items: [
       { icon: Users, label: 'Đoàn viên', path: '/students', roles: staffRoles },
-      { icon: UserCheck, label: 'Giáo lý viên', path: '/catechists', roles: ['admin', 'truong_nganh'] },
+      { icon: UserCheck, label: 'Giáo lý viên', path: '/catechists', roles: staffRoles },
       { icon: Shield, label: 'Người dùng', path: '/users', roles: ['admin'] },
     ],
   },

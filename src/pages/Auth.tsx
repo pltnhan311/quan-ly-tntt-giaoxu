@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Church, KeyRound, Loader2, Mail } from 'lucide-react';
+import { Church, Download, KeyRound, Loader2, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 
 export default function Auth() {
@@ -149,6 +150,13 @@ export default function Auth() {
               </form>
             </CardContent>
           </Card>
+
+          <div className="mt-5 text-center">
+            <Link to="/install" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <Download className="h-4 w-4" />
+              Cài đặt ứng dụng lên điện thoại
+            </Link>
+          </div>
 
           <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
             © 2026 Giáo xứ Xóm Chiếu · Khu vực dành cho Admin, Trưởng ngành và Giáo lý viên.
