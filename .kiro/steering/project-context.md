@@ -96,8 +96,9 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Tổng quan (đã làm lại theo vai trò):** `src/pages/Dashboard.tsx` chỉ chọn bố cục; dữ liệu ở `useDashboardData`; giao diện ở `src/components/dashboard/` (DashboardHero, AdminDashboard, BranchDashboard, TeacherDashboard, StatCard, CardHeading, RateBar, UpcomingEventsCard). Theo design system sẵn có (gradient-hero, StatCard, Card gold/elevated/interactive, badge có sẵn, animate-fade-in lần lượt); user không thích nhiều màu (spam màu) cũng như quá xám. Admin: 4 số (đoàn viên, chi đoàn, GLV không tính admin, chi đoàn cần chú ý), điểm danh gần nhất toàn xứ + theo ngành, cần chú ý, sự kiện. Trưởng Ngành: 3 số, chi đoàn trong ngành kèm tỷ lệ điểm danh, sự kiện. GLV: thẻ từng chi đoàn kèm tỷ lệ và nút Điểm danh/Nhập điểm, sự kiện. Tỷ lệ điểm danh = (có mặt + trễ)/đã ghi nhận, buổi gần nhất có dữ liệu, RPC `get_latest_attendance_summary` (migration 015). Mốc màu tỷ lệ dùng chung `src/lib/rate.ts` (cả Báo cáo): ≥80 xanh, ≥50 vàng cam, <50 đỏ. Số đoàn viên từ `classes.students(count)` chỉ tính `is_active`. Thứ tự và màu ngành dùng chung `src/lib/branches.ts`.
 
-**Chưa rà soát (làm tiếp theo thứ tự này):**
-Cài đặt, trang `/install`.
+**Cài đặt (đã rà soát):** chỉ còn 'Giờ sinh hoạt' chung cho toàn xứ đoàn (bảng 1 dòng `parish_settings`, migration 016; staff đọc, admin sửa; hook `useParishSettings`/`useSessionTimeLabel`). Điểm danh và Chi tiết chi đoàn hiện giờ này; cột `classes.schedule` không còn dùng. Đã bỏ dialog import khởi tạo niên khóa (thiếu ngành, dò tên lớp gần đúng, bỏ qua kiểm tra niên khóa) và dòng 'Supabase Auth'. `/install`: bỏ dòng 'thông báo (sắp có)', trang đăng nhập có link 'Cài đặt ứng dụng lên điện thoại'. Menu Giáo lý viên mở cho mọi staff (GLV chỉ xem).
+
+**Chưa rà soát:** đã rà soát hết các module chính.
 
 **Đã thấy, chưa xử lý:**
 - Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
