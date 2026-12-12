@@ -24,7 +24,7 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
 - **truong_nganh:** xem mọi lớp trong ngành mình phụ trách, nhưng chỉ **sửa** lớp mình trực tiếp dạy.
 - Hàm nền: `has_role`, `is_staff`, `can_teach_class`, `can_teach_student`, `can_view_material`, `is_account_active`.
   Hồ sơ giáo lý viên có `is_active = false` thì mất mọi quyền theo role (xóa mềm).
-- Lịch sinh hoạt, ngoại lệ lịch, sự kiện giáo xứ: mọi nhân sự xem, **chỉ admin sửa**.
+- Lịch sinh hoạt (sự kiện giáo xứ): mọi nhân sự xem, **chỉ admin sửa**.
 - Tài liệu: mọi nhân sự upload được (lớp, ngành hoặc chung). Admin xóa tất cả, người khác chỉ xóa file của mình.
   Xem: chung thì mọi nhân sự; ngành thì admin, trưởng ngành đó, GLV có lớp thuộc ngành; lớp thì admin và người dạy lớp; người upload luôn thấy file của mình.
   Bucket `learning_materials` công khai (10 MB, PDF/Word). Tên file gốc lưu ở cột `file_name`.
@@ -90,8 +90,10 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Người dùng (đã rà soát):** chỉ để đổi vai trò Admin/GLV (admin only); không có nút xóa (cho nghỉ/khôi phục ở trang Giáo lý viên); chỉ hiện tài khoản đang hoạt động; không tự đổi vai trò của mình; đổi vai trò có hộp xác nhận; có tìm kiếm không dấu. Hook không còn tự tạo hồ sơ 'Unknown User' hay bật lại tài khoản. Chưa có chặn ở DB cho việc tự hạ quyền (chỉ chặn ở UI).
 
+**Lịch sinh hoạt (đã rà soát):** chỉ còn sự kiện chung của xứ đoàn (`parish_events`, admin quản lý, staff xem), xem theo Tuần/Tháng. Đã bỏ lịch định kỳ chi đoàn và nghỉ/dời lịch (migration 013 xóa bảng `class_schedules`, `schedule_exceptions`). Tổng quan hiện 'sự kiện sắp tới'. Dòng giờ mặc định 'CN | 9:00 - 10:30' ở danh sách chi đoàn trên Tổng quan tạm giữ; giờ học sau này sẽ cấu hình chung cho cả xứ đoàn.
+
 **Chưa rà soát (làm tiếp theo thứ tự này):**
-Lịch sinh hoạt, Tổng quan, Niên khóa, Cài đặt, trang `/install`.
+Tổng quan, Niên khóa, Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
 - Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
