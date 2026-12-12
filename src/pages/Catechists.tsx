@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,21 +23,43 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useCatechists, useCreateCatechist, useUpdateCatechist, useDeleteCatechist, Catechist } from '@/hooks/useCatechists';
+import { useCatechists, useCreateCatechist, useUpdateCatechist, useDeleteCatechist, useRestoreCatechist, Catechist } from '@/hooks/useCatechists';
+import { useStaffRoles, STAFF_ROLE_LABELS } from '@/hooks/useStaffRoles';
+import { normalizeForSearch } from '@/lib/search';
+import { Switch } from '@/components/ui/switch';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { ImportCatechistsDialog, CatechistImportData } from '@/components/catechists/ImportCatechistsDialog';
-import { Plus, Search, Eye, Pencil, Trash2, Phone, Mail, GraduationCap, Loader2, Database, Upload, Download } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, Trash2, Phone, Mail, GraduationCap, Loader2, Database, Upload, Download, UserMinus, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { cn } from '@/lib/utils';
 import { downloadCSV, generateCatechistCSV } from '@/utils/csvUtils';
 
 export default function Catechists() {
   const { userRole } = useAuth();
-  const { data: catechists, isLoading } = useCatechists();
+  const [showInactive, setShowInactive] = useState(false);
+  const [catechistToRetire, setCatechistToRetire] = useState<Catechist | null>(null);
+  const { data: activeCatechists, isLoading } = useCatechists('active');
+  const { data: inactiveCatechists } = useCatechists('inactive');
+  const { data: roles } = useStaffRoles();
+  // What the table lists. Duplicate checks look at both lists, since a person who left still has an account.
+  const catechists = showInactive ? inactiveCatechists : activeCatechists;
+  const allCatechists = [...(activeCatechists ?? []), ...(inactiveCatechists ?? [])];
   const queryClient = useQueryClient();
   const createCatechist = useCreateCatechist();
   const updateCatechist = useUpdateCatechist();
   const deleteCatechist = useDeleteCatechist();
+  const restoreCatechist = useRestoreCatechist();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -56,10 +78,19 @@ export default function Catechists() {
     address: ''
   });
 
-  const filteredCatechists = (catechists || []).filter(cat =>
-    cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    cat.email?.toLowerCase().includes(searchQuery.toLowerCase())
+  // Search ignores accents and also looks at the phone number.
+  const searchable = useMemo(
+    () =>
+      (catechists ?? []).map(catechist => ({
+        catechist,
+        text: normalizeForSearch([catechist.name, catechist.baptism_name, catechist.email, catechist.phone].filter(Boolean).join(' ')),
+      })),
+    [catechists]
   );
+  const filteredCatechists = useMemo(() => {
+    const query = normalizeForSearch(searchQuery);
+    return (query ? searchable.filter(item => item.text.includes(query)) : searchable).map(item => item.catechist);
+  }, [searchable, searchQuery]);
 
   const handleExportCatechists = () => {
     if (filteredCatechists.length === 0) {
@@ -89,7 +120,7 @@ export default function Catechists() {
     }
 
     const normalizedEmail = newCatechist.email.trim().toLowerCase();
-    const existingCatechist = (catechists || []).find(
+    const existingCatechist = allCatechists.find(
       catechist => catechist.email?.trim().toLowerCase() === normalizedEmail,
     );
     if (existingCatechist) {
@@ -130,10 +161,6 @@ export default function Catechists() {
     });
   };
 
-  const handleDelete = (user_id: string) => {
-    deleteCatechist.mutate(user_id);
-  };
-
   const handleImportCatechists = async (importData: CatechistImportData[]) => {
     let successCount = 0;
     let errorCount = 0;
@@ -165,13 +192,13 @@ export default function Catechists() {
     if (errorCount > 0) toast.error(`${errorCount} giáo lý viên không import được (có thể email đã tồn tại)`);
   };
 
-  const assignedCount = filteredCatechists.filter(c => 
-    c.class_catechists && c.class_catechists.length > 0
-  ).length;
-
-  const unassignedCount = filteredCatechists.filter(c => 
-    !c.class_catechists || c.class_catechists.length === 0
-  ).length;
+  // Admins are not counted as catechists. Trưởng ngành are, since they are catechists too.
+  const rolesReady = !!roles;
+  const isAdminAccount = (catechist: Catechist) => roles?.get(catechist.user_id) === 'admin';
+  const countable = (activeCatechists ?? []).filter(catechist => !isAdminAccount(catechist));
+  const totalCount = countable.length;
+  const assignedCount = countable.filter(c => c.class_catechists && c.class_catechists.length > 0).length;
+  const unassignedCount = totalCount - assignedCount;
 
   return (
     <MainLayout 
@@ -188,7 +215,7 @@ export default function Catechists() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Tổng GLV</p>
-                <p className="text-2xl font-bold">{catechists?.length || 0}</p>
+                <p className="text-2xl font-bold">{rolesReady ? totalCount : '-'}</p>
               </div>
             </CardContent>
           </Card>
@@ -199,7 +226,7 @@ export default function Catechists() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Đang phụ trách lớp</p>
-                <p className="text-2xl font-bold">{assignedCount}</p>
+                <p className="text-2xl font-bold">{rolesReady ? assignedCount : '-'}</p>
               </div>
             </CardContent>
           </Card>
@@ -210,7 +237,7 @@ export default function Catechists() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Chưa phân lớp</p>
-                <p className="text-2xl font-bold">{unassignedCount}</p>
+                <p className="text-2xl font-bold">{rolesReady ? unassignedCount : '-'}</p>
               </div>
             </CardContent>
           </Card>
@@ -234,7 +261,7 @@ export default function Catechists() {
               
               {userRole === 'admin' && (
                 <div className="flex flex-wrap gap-2 xl:justify-end">
-                  <Button variant="outline" className="h-11" onClick={handleExportCatechists} disabled={filteredCatechists.length === 0}>
+                  <Button variant="outline" className="h-11" onClick={handleExportCatechists} disabled={filteredCatechists.length === 0 || showInactive}>
                     <Download className="mr-2 h-4 w-4" />
                     Xuất CSV
                   </Button>
@@ -332,9 +359,19 @@ export default function Catechists() {
         </Card>
 
         {/* Results count */}
-        <p className="text-sm text-muted-foreground">
-          Tìm thấy {filteredCatechists.length} Giáo lý viên
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {showInactive
+              ? 'Có ' + filteredCatechists.length + ' giáo lý viên đã nghỉ'
+              : 'Tìm thấy ' + filteredCatechists.length + ' Giáo lý viên'}
+          </p>
+          {userRole === 'admin' && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+              <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+              Chỉ xem GLV đã nghỉ
+            </label>
+          )}
+        </div>
 
         {/* Catechists Table */}
         <Card variant="elevated">
@@ -359,13 +396,17 @@ export default function Catechists() {
                 </TableHeader>
                 <TableBody>
                   {filteredCatechists.map((catechist, index) => (
-                    <TableRow 
-                      key={catechist.id}
-                      className="animate-fade-in"
-                      style={{ animationDelay: `${index * 50}ms` }}
-                    >
+                    <TableRow key={catechist.id} className={cn(!catechist.is_active && 'opacity-60')}>
                       <TableCell>{index + 1}</TableCell>
-                      <TableCell className="font-medium">{catechist.name}</TableCell>
+                      <TableCell className="font-medium">
+                        {catechist.name}
+                        {roles?.get(catechist.user_id) && roles.get(catechist.user_id) !== 'glv' && (
+                          <Badge variant="outline" className="ml-2">
+                            {STAFF_ROLE_LABELS[roles.get(catechist.user_id)!]}
+                          </Badge>
+                        )}
+                        {!catechist.is_active && <Badge variant="outline" className="ml-2">Đã nghỉ</Badge>}
+                      </TableCell>
                       <TableCell>{catechist.baptism_name || '-'}</TableCell>
                       <TableCell>{catechist.email || '-'}</TableCell>
                       <TableCell>{catechist.phone || '-'}</TableCell>
@@ -395,7 +436,19 @@ export default function Catechists() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                           {userRole === 'admin' && (
+                           {userRole === 'admin' && !catechist.is_active && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={'Khôi phục ' + catechist.name}
+                              title="Khôi phục"
+                              onClick={() => restoreCatechist.mutate(catechist.user_id)}
+                              disabled={restoreCatechist.isPending}
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {userRole === 'admin' && catechist.is_active && (
                             <>
                               <Button 
                                 variant="ghost" 
@@ -408,14 +461,15 @@ export default function Catechists() {
                               >
                                 <Pencil className="h-4 w-4" />
                               </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                aria-label={`Xóa ${catechist.name}`}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={'Cho ' + catechist.name + ' nghỉ'}
+                                title="Cho nghỉ"
                                 className="text-destructive hover:text-destructive"
-                                onClick={() => handleDelete(catechist.user_id)}
+                                onClick={() => setCatechistToRetire(catechist)}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <UserMinus className="h-4 w-4" />
                               </Button>
                             </>
                           )}
@@ -429,12 +483,43 @@ export default function Catechists() {
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
                 <Database className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground mb-2">Chưa có giáo lý viên nào</p>
-                <p className="text-sm text-muted-foreground">Nhấn "Thêm GLV" để bắt đầu</p>
+                <p className="text-muted-foreground mb-2">
+                  {showInactive ? 'Chưa có giáo lý viên nào đã nghỉ' : 'Chưa có giáo lý viên nào'}
+                </p>
+                {!showInactive && (
+                  <p className="text-sm text-muted-foreground">Nhấn "Thêm GLV" để bắt đầu</p>
+                )}
               </div>
             )}
           </CardContent>
         </Card>
+
+        {/* Confirm: let a catechist go */}
+        <AlertDialog open={!!catechistToRetire} onOpenChange={(open) => !open && setCatechistToRetire(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cho giáo lý viên nghỉ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {catechistToRetire?.name} sẽ bị khóa đăng nhập và không còn hiện trong danh sách hay là người phụ trách lớp.
+                Dữ liệu cũ vẫn được giữ, và bạn có thể khôi phục bất cứ lúc nào bằng công tắc "Chỉ xem GLV đã nghỉ".
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  if (catechistToRetire) {
+                    deleteCatechist.mutate(catechistToRetire.user_id);
+                  }
+                  setCatechistToRetire(null);
+                }}
+              >
+                Cho nghỉ
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Edit Catechist Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -519,7 +604,7 @@ export default function Catechists() {
                       <h3 className="text-xl font-semibold">
                         {selectedCatechist.baptism_name} {selectedCatechist.name}
                       </h3>
-                      <Badge variant="gold">Giáo lý viên</Badge>
+                      <Badge variant="gold">{STAFF_ROLE_LABELS[roles?.get(selectedCatechist.user_id) ?? 'glv']}</Badge>
                     </div>
                   </div>
 
@@ -570,7 +655,7 @@ export default function Catechists() {
         open={isImportDialogOpen}
         onOpenChange={setIsImportDialogOpen}
         onImport={handleImportCatechists}
-        existingEmails={(catechists || []).map(catechist => catechist.email || '')}
+        existingEmails={allCatechists.map(catechist => catechist.email || '')}
       />
     </MainLayout>
   );

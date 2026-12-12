@@ -51,6 +51,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { normalizeForSearch } from '@/lib/search';
 import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
 import { useMyProfile } from '@/hooks/useMyProfile';
@@ -62,16 +63,6 @@ import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvU
 
 // Rows shown per page. Keeps the table light even when everyone is listed.
 const PAGE_SIZE = 30;
-
-// Lower-case and strip accents so that "chau anh" finds "Châu Anh".
-function normalizeForSearch(value: string): string {
-  return value
-    .normalize('NFD')
-    .toLowerCase()
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .trim();
-}
 
 // Small pager for the top of the list, so users do not have to scroll to the end to change page.
 function CompactPager({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (page: number) => void }) {
