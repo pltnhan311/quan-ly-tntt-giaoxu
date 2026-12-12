@@ -94,8 +94,10 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Niên khóa (đã sửa phần cơ bản):** có Sửa (tên/ngày), kiểm tra ngày kết thúc sau ngày bắt đầu và không trùng tên, kích hoạt niên khóa có hộp xác nhận và chạy qua RPC `set_active_academic_year` (atomic, admin), số chi đoàn/đoàn viên lấy từ RPC `get_academic_year_counts` (migration 014), bỏ hiệu ứng. **Tạm bỏ qua (user quyết):** chức năng chuyển lên lớp đầu năm (hiện: hiện sang niên khóa mới phải tạo lại chi đoàn và nhập đoàn viên bằng CSV).
 
+**Tổng quan (đã làm lại theo vai trò):** `src/pages/Dashboard.tsx` chỉ chọn bố cục; dữ liệu ở `useDashboardData`; giao diện ở `src/components/dashboard/` (DashboardHero, AdminDashboard, BranchDashboard, TeacherDashboard, StatCard, CardHeading, RateBar, UpcomingEventsCard). Theo design system sẵn có (gradient-hero, StatCard, Card gold/elevated/interactive, badge có sẵn, animate-fade-in lần lượt); user không thích nhiều màu (spam màu) cũng như quá xám. Admin: 4 số (đoàn viên, chi đoàn, GLV không tính admin, chi đoàn cần chú ý), điểm danh gần nhất toàn xứ + theo ngành, cần chú ý, sự kiện. Trưởng Ngành: 3 số, chi đoàn trong ngành kèm tỷ lệ điểm danh, sự kiện. GLV: thẻ từng chi đoàn kèm tỷ lệ và nút Điểm danh/Nhập điểm, sự kiện. Tỷ lệ điểm danh = (có mặt + trễ)/đã ghi nhận, buổi gần nhất có dữ liệu, RPC `get_latest_attendance_summary` (migration 015). Mốc màu tỷ lệ dùng chung `src/lib/rate.ts` (cả Báo cáo): ≥80 xanh, ≥50 vàng cam, <50 đỏ. Số đoàn viên từ `classes.students(count)` chỉ tính `is_active`. Thứ tự và màu ngành dùng chung `src/lib/branches.ts`.
+
 **Chưa rà soát (làm tiếp theo thứ tự này):**
-Tổng quan, Cài đặt, trang `/install`.
+Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
 - Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
