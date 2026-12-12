@@ -1,0 +1,93 @@
+# Bối cảnh dự án: Quản lý TNTT Giáo xứ Xóm Chiếu
+
+File này để một phiên làm việc mới (máy khác, hội thoại mới) nắm được dự án đã đi tới đâu,
+những gì đã chốt và người dùng thích làm việc thế nào. Đọc file này, `README.md` và
+`git log --oneline -40` trước khi bắt đầu. Cập nhật file này khi có quyết định mới.
+
+Không ghi khóa bí mật vào đây. Dự án chỉ giữ anon key công khai trong `.env`.
+
+## Dự án là gì
+Ứng dụng web cho Đoàn Thiếu Nhi Thánh Thể, Giáo xứ Xóm Chiếu (Quận 4, TP.HCM): niên khóa, ngành,
+chi đoàn, giáo lý viên (GLV), đoàn viên, điểm danh, điểm số, lịch sinh hoạt, tài liệu.
+Chỉ nhân sự dùng (admin, trưởng ngành, GLV). **Đoàn viên (học sinh) không đăng nhập.**
+Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
+
+- Giao diện và thông báo: **tiếng Việt, UTF-8**.
+- Công nghệ: Vite, React, TypeScript, Tailwind, shadcn/ui, React Query, React Router, PWA; backend Supabase
+  (Postgres + RLS, Auth, Storage, Edge Functions). Dự án khởi đầu từ Lovable.
+- Chạy: `npm ci`, `npm run dev` (cổng 8080). Build: `npm run build`. Kiểm tra: `npx tsc -p tsconfig.app.json --noEmit`, `npx eslint <file>`.
+- `.env` (đã nằm trong repo) chỉ có URL và anon key của Supabase. Project id nằm ở `supabase/config.toml`.
+
+## Quy tắc quyền (do database chốt bằng RLS, giao diện chỉ phản chiếu)
+- **admin:** toàn quyền.
+- **glv:** đọc/sửa dữ liệu của lớp mình được phân công (`class_catechists`).
+- **truong_nganh:** xem mọi lớp trong ngành mình phụ trách, nhưng chỉ **sửa** lớp mình trực tiếp dạy.
+- Hàm nền: `has_role`, `is_staff`, `can_teach_class`, `can_teach_student`, `can_view_material`, `is_account_active`.
+  Hồ sơ giáo lý viên có `is_active = false` thì mất mọi quyền theo role (xóa mềm).
+- Lịch sinh hoạt, ngoại lệ lịch, sự kiện giáo xứ: mọi nhân sự xem, **chỉ admin sửa**.
+- Tài liệu: mọi nhân sự upload được (lớp, ngành hoặc chung). Admin xóa tất cả, người khác chỉ xóa file của mình.
+  Xem: chung thì mọi nhân sự; ngành thì admin, trưởng ngành đó, GLV có lớp thuộc ngành; lớp thì admin và người dạy lớp; người upload luôn thấy file của mình.
+  Bucket `learning_materials` công khai (10 MB, PDF/Word). Tên file gốc lưu ở cột `file_name`.
+- Đăng ký công khai của Supabase **đã tắt**. Tài khoản chỉ tạo qua edge function `create-glv-account` (chỉ admin gọi được).
+  Trigger tự gán admin cho user mới **đã bị xóa**. Muốn thêm admin phải thêm dòng vào `user_roles` bằng tay.
+- Xóa người dùng/GLV là **xóa mềm** qua edge function `deactivate-user` (khóa đăng nhập + `is_active=false`, có thể khôi phục).
+- Đoàn viên "Cho nghỉ" cũng là xóa mềm (`students.is_active=false`), có công tắc xem riêng và nút Khôi phục.
+- Xóa chi đoàn: chỉ admin, chỉ khi **không còn đoàn viên (kể cả đã nghỉ), điểm danh, điểm số, tài liệu** (hàm `delete_empty_class`).
+  Các khóa ngoại của điểm danh, điểm số, tài liệu, `students.class_id` và `student_enrollments.academic_year_id` là `RESTRICT`
+  để xóa lớp hay niên khóa không thể lỡ tay xóa dây chuyền dữ liệu.
+
+## Các quyết định thiết kế đã chốt
+- **Điểm danh:** một bảng cho mỗi Chủ nhật, gồm Giáo lý (Có mặt/Vắng/Có phép) và Thánh lễ (tích) độc lập nhau, lưu **cùng một lần**
+  bằng hàm `save_sunday_attendance` (nguyên khối). Chỉ chọn được các Chủ nhật. Dữ liệu duy nhất theo (đoàn viên, ngày).
+  "Trễ" chỉ còn trong dữ liệu cũ. Không phân biệt "vắng" và "chưa điểm danh" trong file CSV xuất (đã quyết định bỏ qua).
+  Lớp không phải của mình thì chỉ hiện "Chỉ xem".
+- **Đoàn viên:** thứ tự cột Tên Thánh rồi Họ và tên. Chế độ "Tất cả chi đoàn" cho admin/trưởng ngành; phân trang **30 em/trang**,
+  nút chuyển trang ở đầu danh sách và thanh ghim ở đáy; tìm không dấu. Nhập CSV: xem trước từng dòng (Hợp lệ/Trùng/Lỗi), chỉ nhập dòng hợp lệ trong một lần ghi,
+  trùng theo (họ tên + ngày sinh) trong lớp hoặc trong file, tối đa 500 dòng/lần, gán tất cả vào lớp đang chọn.
+  Cột SĐT học viên/phụ huynh tùy chọn, tìm theo tên tiêu đề.
+- **Dữ liệu lớn:** Supabase cắt ở 1000 dòng; dùng `fetchAllRows` (`src/lib/fetchAll.ts`) cho các bảng có thể lớn hơn.
+- **Giao diện:** `AppShell` giữ menu và header, trang tải lười (`React.lazy`). Thẻ số liệu theo kiểu ô biểu tượng nền nhạt + nhãn + con số trung tính.
+- **Chi đoàn:** bộ lọc niên khóa mặc định là niên khóa đang hoạt động, có dòng báo khi còn chi đoàn ở niên khóa khác.
+- Migration nằm ở `supabase/migrations/` theo thứ tự thời gian; **chạy tay** trong Supabase SQL Editor (không dùng CLI). Edge function **deploy tay** trên Dashboard.
+  Khi đổi cấu trúc DB nhớ cập nhật `src/integrations/supabase/types.ts`.
+
+## Cách người dùng thích làm việc
+- Trả lời **tiếng Việt**, ngắn gọn, nói rõ cái gì đã làm và cái gì chưa.
+- Việc có quyết định thiết kế: **bàn trước** (nêu hiện trạng, đề xuất, câu hỏi cần chốt), được đồng ý rồi mới sửa. Hay trả lời tắt ("đề xuất của b", "ok làm đi").
+- Đi **từng chức năng một**, từng câu một. Không làm phần chưa được phép.
+- **Không commit/push khi chưa được bảo.** "commit" = commit cục bộ. "push" hoặc "commit push" = commit rồi đẩy lên `origin main`. Tách commit theo chủ đề.
+- **Hỏi trước khi cài phần mềm**. Máy công ty không có quyền admin.
+- Người dùng tự test trên giao diện rồi báo lại; sau khi tôi sửa phải nói rõ cách thử.
+- Khi cần chạy SQL: sao chép vào clipboard và mở SQL Editor để người dùng chỉ dán rồi Run (xem lưu ý mã hóa bên dưới).
+
+## Lưu ý kỹ thuật khi làm việc (máy Windows, PowerShell 5.1)
+- Git: máy chưa có `user.name`/`user.email` toàn cục. Truyền theo từng lệnh:
+  `git -c user.name=pltnhan311 -c user.email=pltnhan311@users.noreply.github.com commit ...`. Không đổi cấu hình toàn cục.
+  Push lần đầu mở trình duyệt đăng nhập GitHub. Xác nhận bằng `git ls-remote origin main` so với `git rev-parse HEAD` (PowerShell báo lỗi giả vì git ghi tiến độ ra stderr).
+  Stage theo tên file. `git add` một đường dẫn đã bị xóa làm hỏng cả lệnh.
+- **Mã hóa:** khi sao chép SQL có tiếng Việt vào clipboard phải đọc file bằng UTF-8:
+  `Set-Clipboard -Value ([IO.File]::ReadAllText($path,(New-Object Text.UTF8Encoding($false))))`. `Get-Content -Raw` làm hỏng dấu và chữ hỏng đi vào database.
+- Không đặt dấu nháy cong (‘ ’) trong chuỗi PowerShell, nó bị coi là dấu nháy. Dấu backtick trong chuỗi PowerShell dễ làm hỏng mẫu JSX/template literal.
+  Với `[regex]::Replace` và `MatchEvaluator`, chuỗi thay thế **không** mở rộng `$1`.
+- Chữ tiếng Việt hiện lệch trong màn hình lệnh là bình thường, file vẫn đúng. Kiểm tra bằng `.Contains('chuỗi tiếng Việt')` sau khi đọc UTF-8.
+- Máy chủ dev: tiến trình nền của công cụ có thể bị tắt giữa chừng. Chạy tách riêng:
+  `Start-Process cmd.exe -ArgumentList '/c','npm run dev > "%TEMP%\tntt-dev.log" 2>&1' -WindowStyle Hidden`, rồi kiểm tra cổng 8080 và `http://localhost:8080/`.
+- Sau mỗi thay đổi: `tsc` (0 lỗi), `eslint` file đã sửa, `npm run build`. Logic thuần (đọc CSV, tìm kiếm) kiểm tra bằng một script Node nhỏ dùng `esbuild`.
+- Dữ liệu thử (CSV các ngành Chiên Con, Thiếu, Nghĩa, Hiệp Sĩ, Dự Trưởng, 25 em mỗi lớp, tên giả) nằm ngoài repo; tạo lại được bằng script ghép tên ngẫu nhiên có seed.
+
+## Tiến độ
+**Đã xong:** sửa các lỗi bảo mật và phân quyền; điểm danh gộp một bảng; Đoàn viên (cho nghỉ/khôi phục, nhập CSV, tìm mọi lớp, phân trang, SĐT phụ huynh);
+hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa chi đoàn trống; bảo vệ dữ liệu lịch sử; khung giao diện không chớp; tải trang theo nhu cầu.
+
+**Chưa rà soát (làm tiếp theo thứ tự này):** Điểm số, Báo cáo, Giáo lý viên, Người dùng (trùng chức năng với Giáo lý viên, cân nhắc gộp),
+Lịch sinh hoạt, Tổng quan, Niên khóa, Cài đặt, trang `/install`.
+
+**Đã thấy, chưa xử lý:**
+- Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
+- Niên khóa: mục menu "Chỉnh sửa" chưa gắn chức năng. "Cài đặt" chỉ nhập GLV và lớp, không nhập đoàn viên.
+- Nhập CSV: chưa có cột Lớp để nhập nhiều lớp một file; giới hạn 500 dòng.
+- Lịch sử xếp lớp của em đã nghỉ vẫn ghi "Hiện tại" (chỉ cập nhật khi đổi lớp).
+- Một số trang còn hiệu ứng hiện dần từng hàng (`animationDelay`) ở Chi đoàn, Giáo lý viên, Tổng quan, Niên khóa.
+
+**Người dùng đã chọn bỏ qua:** `npm audit` (35 cảnh báo, rủi ro thực tế thấp), bật `strict` của TypeScript (còn khoảng 57 lỗi), lỗi ESLint cũ,
+mật khẩu mặc định `123456` của GLV (chưa đổi), phân biệt "vắng" với "chưa điểm danh" trong CSV, đổi mật khẩu và ảnh đại diện trong hồ sơ.
