@@ -3,6 +3,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { rateLevel } from '@/lib/rate';
 import {
   Select,
   SelectContent,
@@ -133,10 +134,8 @@ export default function Reports() {
   });
 
   const getAttendanceBadge = (rate: number) => {
-    if (rate >= 90) return <Badge variant="success">{rate}%</Badge>;
-    if (rate >= 75) return <Badge variant="gold">{rate}%</Badge>;
-    if (rate >= 60) return <Badge variant="warning">{rate}%</Badge>;
-    return <Badge variant="destructive">{rate}%</Badge>;
+    const variant = { good: 'success', fair: 'warning', low: 'destructive' } as const;
+    return <Badge variant={variant[rateLevel(rate)]}>{rate}%</Badge>;
   };
 
   // Class averages. A student with no data yet is left out instead of counting as 0.
