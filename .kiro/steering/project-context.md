@@ -92,8 +92,10 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Lịch sinh hoạt (đã rà soát):** chỉ còn sự kiện chung của xứ đoàn (`parish_events`, admin quản lý, staff xem), xem theo Tuần/Tháng. Đã bỏ lịch định kỳ chi đoàn và nghỉ/dời lịch (migration 013 xóa bảng `class_schedules`, `schedule_exceptions`). Tổng quan hiện 'sự kiện sắp tới'. Dòng giờ mặc định 'CN | 9:00 - 10:30' ở danh sách chi đoàn trên Tổng quan tạm giữ; giờ học sau này sẽ cấu hình chung cho cả xứ đoàn.
 
+**Niên khóa (đã sửa phần cơ bản):** có Sửa (tên/ngày), kiểm tra ngày kết thúc sau ngày bắt đầu và không trùng tên, kích hoạt niên khóa có hộp xác nhận và chạy qua RPC `set_active_academic_year` (atomic, admin), số chi đoàn/đoàn viên lấy từ RPC `get_academic_year_counts` (migration 014), bỏ hiệu ứng. **Tạm bỏ qua (user quyết):** chức năng chuyển lên lớp đầu năm (hiện: hiện sang niên khóa mới phải tạo lại chi đoàn và nhập đoàn viên bằng CSV).
+
 **Chưa rà soát (làm tiếp theo thứ tự này):**
-Tổng quan, Niên khóa, Cài đặt, trang `/install`.
+Tổng quan, Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
 - Tổng quan và Niên khóa tải **toàn bộ** đoàn viên chỉ để đếm; nên đổi sang truy vấn đếm.
