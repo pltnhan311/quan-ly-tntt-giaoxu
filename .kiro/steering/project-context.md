@@ -86,7 +86,9 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
 **Đã xong:** sửa các lỗi bảo mật và phân quyền; điểm danh gộp một bảng; điểm số theo học kỳ và số bài kiểm tra linh hoạt; báo cáo; Đoàn viên (cho nghỉ/khôi phục, nhập CSV, tìm mọi lớp, phân trang, SĐT phụ huynh);
 hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa chi đoàn trống; bảo vệ dữ liệu lịch sử; khung giao diện không chớp; tải trang theo nhu cầu.
 
-**Chưa rà soát (làm tiếp theo thứ tự này):** Giáo lý viên, Người dùng (trùng chức năng với Giáo lý viên, cân nhắc gộp),
+**Giáo lý viên (đã rà soát):** danh sách ai cũng xem được; vai trò admin/Trưởng Ngành lấy qua RPC `get_staff_roles()` (migration 012); admin không tính vào thẻ thống kê, Trưởng Ngành tính là GLV; Cho nghỉ có hộp xác nhận, admin xem được GLV đã nghỉ và Khôi phục; GLV đã nghỉ bị ẩn khỏi 'phụ trách' của chi đoàn; tìm kiếm không phân biệt dấu (`src/lib/search.ts`). Còn treo: sửa email chỉ đổi hồ sơ, không đổi email đăng nhập (bàn sau); thông báo lỗi chi tiết khi import GLV (tạm hoãn).
+
+**Chưa rà soát (làm tiếp theo thứ tự này):** Người dùng (khác Giáo lý viên: Giáo lý viên là danh bạ và phân công lớp, Người dùng là vai trò và khóa tài khoản, chỉ admin; không gộp),
 Lịch sinh hoạt, Tổng quan, Niên khóa, Cài đặt, trang `/install`.
 
 **Đã thấy, chưa xử lý:**
