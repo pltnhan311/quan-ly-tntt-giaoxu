@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { addDays, addMonths, endOfMonth, format, isSameDay, startOfMonth, startOfWeek } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Loader2, MapPin, Plus } from 'lucide-react';
@@ -77,6 +78,10 @@ export default function Schedule() {
 
   const handleCreateSchedule = () => {
     if (!scheduleForm.class_id) return;
+    if (scheduleForm.end_time <= scheduleForm.start_time) {
+      toast.error('Giờ kết thúc phải sau giờ bắt đầu (kiểm tra AM/PM)');
+      return;
+    }
     const onSuccess = () => { setScheduleOpen(false); setEditingScheduleId(null); setScheduleForm(form => ({ ...form, class_id: '', note: '' })); };
     if (editingScheduleId) updateSchedule.mutate({ id: editingScheduleId, ...scheduleForm, weekday: Number(scheduleForm.weekday) }, { onSuccess });
     else createSchedule.mutate({ ...scheduleForm, weekday: Number(scheduleForm.weekday) }, { onSuccess });
@@ -84,9 +89,15 @@ export default function Schedule() {
 
   const handleCreateEvent = () => {
     if (!eventForm.title || !eventForm.event_date) return;
+    // Empty time inputs must be null; the DB columns are of type time.
+    const payload = { ...eventForm, start_time: eventForm.start_time || null, end_time: eventForm.end_time || null };
+    if (payload.start_time && payload.end_time && payload.end_time <= payload.start_time) {
+      toast.error('Giờ kết thúc phải sau giờ bắt đầu (kiểm tra AM/PM)');
+      return;
+    }
     const onSuccess = () => { setEventOpen(false); setEditingEventId(null); setEventForm(form => ({ ...form, title: '', description: '', location: '' })); };
-    if (editingEventId) updateEvent.mutate({ id: editingEventId, ...eventForm }, { onSuccess });
-    else createEvent.mutate(eventForm, { onSuccess });
+    if (editingEventId) updateEvent.mutate({ id: editingEventId, ...payload }, { onSuccess });
+    else createEvent.mutate(payload, { onSuccess });
   };
 
   const handleCreateException = () => {
