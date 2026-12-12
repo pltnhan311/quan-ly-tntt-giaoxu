@@ -38,6 +38,7 @@ import { CheckCircle2, XCircle, AlertCircle, Save, Users, Loader2, Database, Dow
 import { toast } from 'sonner';
 import { ExportAttendanceDialog } from '@/components/attendance/ExportAttendanceDialog';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSessionTimeLabel } from '@/hooks/useParishSettings';
 import { cn } from '@/lib/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
@@ -131,6 +132,7 @@ function StatusBadge({ status }: { status: AttendanceStatus }) {
 
 export default function Attendance() {
   const { user, userRole } = useAuth();
+  const sessionTime = useSessionTimeLabel();
   const queryClient = useQueryClient();
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
@@ -469,7 +471,7 @@ export default function Attendance() {
                     <div className="mt-2 flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground">
-                          {selectedClassInfo?.schedule || 'CN | 9:00 - 10:30'}
+                          {sessionTime}
                         </span>
                         <span>•</span>
                         <span className="font-medium">{classStudents.length} đoàn viên</span>

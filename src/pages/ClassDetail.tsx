@@ -33,11 +33,13 @@ import { useCatechists } from '@/hooks/useCatechists';
 import { ArrowLeft, Users, Clock, UserCheck, Plus, Calendar, TrendingUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSessionTimeLabel } from '@/hooks/useParishSettings';
 
 export default function ClassDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { userRole } = useAuth();
+  const sessionTime = useSessionTimeLabel();
   
   const { data: classInfo, isLoading: classLoading } = useClass(id || '');
   const { data: allStudents, isLoading: studentsLoading } = useStudents(id);
@@ -152,7 +154,7 @@ export default function ClassDetail() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Lịch học</p>
-                <p className="text-sm font-medium">{classInfo.schedule || 'CN | 9:00 - 10:30'}</p>
+                <p className="text-sm font-medium">{sessionTime}</p>
               </div>
             </CardContent>
           </Card>

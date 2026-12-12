@@ -102,8 +102,7 @@ export default function Classes() {
     name: '',
     academic_year_id: '',
     branch_id: '',
-    description: '',
-    schedule: 'CN | 9:00 - 10:30'
+    description: ''
   });
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassInfo | null>(null);
@@ -111,8 +110,7 @@ export default function Classes() {
     name: '',
     academic_year_id: '',
     branch_id: '',
-    description: '',
-    schedule: 'CN | 9:00 - 10:30'
+    description: ''
   });
 
   // Branches for the selected academic year in dialog
@@ -177,10 +175,9 @@ export default function Classes() {
       academic_year_id: newClass.academic_year_id,
       branch_id: newClass.branch_id || null,
       description: newClass.description || undefined,
-      schedule: newClass.schedule || undefined,
     }, {
       onSuccess: () => {
-        setNewClass({ name: '', academic_year_id: '', branch_id: '', description: '', schedule: 'CN | 9:00 - 10:30' });
+        setNewClass({ name: '', academic_year_id: '', branch_id: '', description: '' });
         setIsDialogOpen(false);
       }
     });
@@ -193,7 +190,6 @@ export default function Classes() {
       academic_year_id: cls.academic_year_id,
       branch_id: cls.branch_id || '',
       description: cls.description || '',
-      schedule: cls.schedule || 'CN | 9:00 - 10:30'
     });
     setIsEditDialogOpen(true);
   };
@@ -212,7 +208,6 @@ export default function Classes() {
       academic_year_id: editClass.academic_year_id,
       branch_id: editClass.branch_id || null,
       description: editClass.description || undefined,
-      schedule: editClass.schedule || undefined,
     }, {
       onSuccess: () => {
         setIsEditDialogOpen(false);

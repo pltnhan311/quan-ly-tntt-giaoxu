@@ -169,6 +169,30 @@ export type Database = {
           },
         ]
       }
+      parish_settings: {
+        Row: {
+          id: boolean
+          session_end: string
+          session_start: string
+          session_weekday: number
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          session_end?: string
+          session_start?: string
+          session_weekday?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          session_end?: string
+          session_start?: string
+          session_weekday?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       parish_events: {
         Row: {
           created_at: string
