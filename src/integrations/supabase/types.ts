@@ -95,6 +95,35 @@ export type Database = {
           },
         ]
       }
+      class_term_settings: {
+        Row: {
+          class_id: string
+          term: number
+          test_count: number
+          updated_at: string
+        }
+        Insert: {
+          class_id: string
+          term: number
+          test_count?: number
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string
+          term?: number
+          test_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_term_settings_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           academic_year_id: string
@@ -504,11 +533,14 @@ export type Database = {
           date: string
           graded_by: string | null
           id: string
+          kind: string
           max_score: number
           note: string | null
           score: number
+          seq: number
           student_id: string
-          type: Database["public"]["Enums"]["score_type"]
+          term: number
+          type: Database["public"]["Enums"]["score_type"] | null
           updated_at: string
         }
         Insert: {
@@ -517,11 +549,14 @@ export type Database = {
           date?: string
           graded_by?: string | null
           id?: string
+          kind: string
           max_score?: number
           note?: string | null
           score: number
+          seq?: number
           student_id: string
-          type: Database["public"]["Enums"]["score_type"]
+          term: number
+          type?: Database["public"]["Enums"]["score_type"] | null
           updated_at?: string
         }
         Update: {
@@ -530,11 +565,14 @@ export type Database = {
           date?: string
           graded_by?: string | null
           id?: string
+          kind?: string
           max_score?: number
           note?: string | null
           score?: number
+          seq?: number
           student_id?: string
-          type?: Database["public"]["Enums"]["score_type"]
+          term?: number
+          type?: Database["public"]["Enums"]["score_type"] | null
           updated_at?: string
         }
         Relationships: [
@@ -711,6 +749,14 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      save_class_scores: {
+        Args: { p_changes: Json; p_class_id: string; p_term: number }
+        Returns: undefined
+      }
+      set_class_test_count: {
+        Args: { p_class_id: string; p_term: number; p_test_count: number }
+        Returns: undefined
+      }
       save_sunday_attendance: {
         Args: { p_class_id: string; p_date: string; p_records: Json }
         Returns: undefined
