@@ -16,7 +16,7 @@ export function Sidebar({ collapsed, onCollapseChange }: SidebarProps) {
         collapsed ? 'w-20' : 'w-60',
       )}
     >
-      <div className={cn('flex h-16 shrink-0 items-center px-5', collapsed && 'px-0')}>
+      <div className={cn('flex h-16 shrink-0 items-center px-4', collapsed && 'px-0')}>
         <SidebarBrand collapsed={collapsed} />
       </div>
       <SidebarLinks collapsed={collapsed} />

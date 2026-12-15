@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { GraduationCap, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { navigationGroups } from './navigation';
@@ -8,9 +8,13 @@ import { navigationGroups } from './navigation';
 export function SidebarBrand({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <Link to="/dashboard" className={cn('flex items-center gap-3', collapsed && 'mx-auto')}>
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-custom-sm">
-        <GraduationCap className="h-5 w-5" aria-hidden="true" />
-      </div>
+      <img
+        src="/logo-xu-doan.png"
+        alt="Huy hiệu Xứ đoàn Anrê Phú Yên"
+        width={40}
+        height={40}
+        className="h-10 w-10 shrink-0 drop-shadow-[0_2px_4px_rgba(60,40,20,0.15)]"
+      />
       {!collapsed && (
         <div className="min-w-0 leading-tight">
           <p className="font-heading text-sm font-semibold text-foreground">Giáo Lý</p>

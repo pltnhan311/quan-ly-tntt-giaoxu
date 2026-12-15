@@ -19,11 +19,6 @@ function loginErrorMessage(message: string): string {
   return 'Không đăng nhập được. Hãy thử lại sau ít phút.';
 }
 
-// Login page colors (tried here first): darker text for 4.5:1 contrast on cream,
-// navy taken from the logo for links and focus, a deeper orange so white text is readable.
-const TEXT_SOFT = 'text-[#5B5650]';
-const NAVY = 'text-[#2B3990]';
-
 function Brand() {
   return (
     <div className="flex items-center gap-4">
@@ -36,7 +31,7 @@ function Brand() {
       />
       <div className="leading-tight">
         <p className="font-heading text-lg font-semibold text-foreground">Giáo Lý Xóm Chiếu</p>
-        <p className={`mt-0.5 text-sm ${TEXT_SOFT}`}>Đoàn Thiếu Nhi Thánh Thể</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">Đoàn Thiếu Nhi Thánh Thể</p>
       </div>
     </div>
   );
@@ -83,7 +78,7 @@ export default function Auth() {
   }
 
   return (
-    <main className="auth-page min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <main className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       {/* Photo: a rounded frame on desktop, a short strip on phones */}
       <section aria-label="Giáo xứ Xóm Chiếu" className="p-3 lg:p-5">
         <div className="relative h-40 overflow-hidden rounded-xl sm:h-52 lg:h-full lg:min-h-[calc(100dvh-2.5rem)] lg:rounded-2xl">
@@ -109,7 +104,7 @@ export default function Auth() {
 
           <div className="mt-8">
             <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">Đăng nhập</h1>
-            <p className={`mt-1 text-sm ${TEXT_SOFT}`}>Dùng tài khoản do quản trị viên cấp cho bạn.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Dùng tài khoản do quản trị viên cấp cho bạn.</p>
           </div>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -125,7 +120,7 @@ export default function Auth() {
                   placeholder="ten@example.com"
                   value={loginEmail}
                   onChange={event => { setLoginEmail(event.target.value); setError(null); }}
-                  className="auth-input pl-10"
+                  className="pl-10"
                   required
                 />
               </div>
@@ -142,7 +137,7 @@ export default function Auth() {
                   placeholder="Nhập mật khẩu"
                   value={loginPassword}
                   onChange={event => { setLoginPassword(event.target.value); setError(null); }}
-                  className="auth-input px-10"
+                  className="px-10"
                   required
                 />
                 <button
@@ -150,7 +145,7 @@ export default function Auth() {
                   onClick={() => setShowPassword(value => !value)}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   aria-pressed={showPassword}
-                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#5B5650] transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -159,18 +154,18 @@ export default function Auth() {
 
             {error && <SoftAlert tone="danger" title={error} />}
 
-            <Button type="submit" className="w-full bg-[#B84F08] font-semibold text-white hover:bg-[#9C4106]" disabled={isLoading}>
+            <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="animate-spin" />}
               {isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </Button>
 
-            <p className={`text-center text-sm ${TEXT_SOFT}`}>
+            <p className="text-center text-sm text-muted-foreground">
               Quên mật khẩu? Liên hệ quản trị viên để được cấp lại.
             </p>
           </form>
 
-          <div className={`mt-10 flex flex-wrap items-center justify-between gap-2 border-t pt-5 text-xs ${TEXT_SOFT}`}>
-            <Link to="/install" className={`inline-flex items-center gap-1.5 font-medium ${NAVY} hover:underline`}>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t pt-5 text-xs text-muted-foreground">
+            <Link to="/install" className="inline-flex items-center gap-1.5 font-medium text-link hover:underline">
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Cài ứng dụng lên điện thoại
             </Link>

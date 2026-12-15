@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils";
 
 // Design system: one height (40px), rounded-lg, one primary button per area.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 font-body",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 font-body",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground font-semibold shadow-custom-sm hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground font-semibold shadow-custom-sm hover:bg-primary-hover",
         destructive: "bg-destructive text-destructive-foreground font-semibold shadow-custom-sm hover:bg-destructive/90",
         outline: "border border-input bg-card hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-[hsl(36_90%_91%)]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-secondary-foreground underline-offset-4 hover:underline",
+        link: "text-link underline-offset-4 hover:underline",
         success: "bg-success text-success-foreground font-semibold shadow-custom-sm hover:bg-success/90",
       },
       size: {

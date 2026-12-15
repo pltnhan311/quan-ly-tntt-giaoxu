@@ -7,7 +7,9 @@
 @layer base {
   :root {
     /* Warm amber design system (approved via /design-preview, see docs/superpowers/specs). */
-    --primary: 30 92% 47%;
+    /* Deep amber: white text on it reaches 5:1 (WCAG AA). Hover is darker, never lighter. */
+    --primary: 24 92% 38%;
+    --primary-hover: 24 93% 32%;
     --primary-foreground: 0 0% 100%;
     --hero-foreground: 38 33% 97%;
 
@@ -25,7 +27,7 @@
     --secondary-foreground: 26 75% 32%;
 
     --muted: 38 30% 95%;
-    --muted-foreground: 25 9% 45%;
+    --muted-foreground: 33 6% 34%;
 
     /* Accent is the soft hover tint used by shadcn (ghost, outline, menus). */
     --accent: 36 90% 94%;
@@ -33,30 +35,32 @@
     --gold: 42 95% 54%;
     --gold-foreground: 30 60% 16%;
 
-    --destructive: 4 66% 52%;
+    --destructive: 4 68% 44%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 42% 36%;
+    --success: 152 45% 29%;
     --success-foreground: 0 0% 100%;
     --warning: 43 96% 48%;
     --warning-foreground: 32 75% 24%;
-    --info: 206 72% 46%;
+    --info: 210 75% 38%;
     --info-foreground: 0 0% 100%;
 
     --border: 36 26% 90%;
     --input: 36 20% 85%;
-    --ring: 30 92% 47%;
+    /* Navy from the parish logo: links and keyboard focus. */
+    --link: 232 54% 37%;
+    --ring: 232 54% 37%;
 
     --radius: 0.75rem;
 
     /* Sidebar: light */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 24 18% 16%;
-    --sidebar-primary: 30 92% 47%;
+    --sidebar-primary: 24 92% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 36 90% 95%;
     --sidebar-accent-foreground: 26 75% 32%;
     --sidebar-border: 36 26% 90%;
-    --sidebar-ring: 30 92% 47%;
+    --sidebar-ring: 232 54% 37%;
 
     /* Gradients are kept only for pages not yet moved to the new design. */
     --gradient-primary: linear-gradient(135deg, hsl(30 92% 47%), hsl(36 92% 54%));
@@ -67,7 +71,7 @@
     --shadow-md: 0 1px 2px 0 hsl(24 30% 20% / 0.04), 0 6px 16px -8px hsl(24 30% 20% / 0.12);
     --shadow-lg: 0 2px 4px 0 hsl(24 30% 20% / 0.04), 0 14px 32px -14px hsl(24 30% 20% / 0.18);
     --shadow-xl: 0 4px 8px 0 hsl(24 30% 20% / 0.05), 0 24px 48px -20px hsl(24 30% 20% / 0.22);
-    --shadow-gold: 0 6px 16px -8px hsl(30 92% 47% / 0.45);
+    --shadow-gold: 0 6px 16px -8px hsl(24 92% 38% / 0.45);
   }
   .dark {
     --primary: 38 85% 55%;
@@ -284,31 +288,13 @@
   }
 }
 
-/* Login page (trial): inputs stay white even when the browser autofills them, and keyboard focus
-   shows a clear navy outline taken from the logo. */
-.auth-page .auth-input,
-.auth-page .auth-input:hover,
-.auth-page .auth-input:focus {
-  background-color: #fff;
-  color: hsl(var(--foreground));
-}
-
-.auth-page .auth-input:-webkit-autofill,
-.auth-page .auth-input:-webkit-autofill:hover,
-.auth-page .auth-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
-  box-shadow: 0 0 0 1000px #fff inset;
+/* Browser autofill keeps the input white with dark text instead of the browser's blue/yellow tint. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
+  box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
   -webkit-text-fill-color: hsl(var(--foreground));
   caret-color: hsl(var(--foreground));
   transition: background-color 9999s ease-out 0s;
-}
-
-.auth-page .auth-input:focus-visible {
-  border-color: #2B3990;
-  --tw-ring-shadow: 0 0 #0000;
-}
-
-.auth-page :focus-visible {
-  outline: 3px solid #2B3990;
-  outline-offset: 2px;
 }

@@ -640,7 +640,7 @@ export default function Attendance() {
             <AlertDialogFooter>
               <AlertDialogCancel>Hủy</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
                 onClick={() => {
                   setShowEditConfirm(false);
                   startEditing();
