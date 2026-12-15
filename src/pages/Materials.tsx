@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -211,15 +212,15 @@ export default function Materials() {
 
   return (
     <MainLayout 
-      title="Tài liệu Giáo án" 
+      title="Tài liệu" 
       subtitle="Upload và quản lý tài liệu học tập"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-4">
             <Select value={selectedClass} onValueChange={setSelectedClass}>
-              <SelectTrigger className="h-11 w-full sm:w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Chọn lớp" />
               </SelectTrigger>
               <SelectContent>
@@ -241,7 +242,7 @@ export default function Materials() {
               if (!open) resetForm();
             }}>
               <DialogTrigger asChild>
-                <Button variant="gold" className="h-11">
+                <Button >
                   <Upload className="mr-2 h-4 w-4" />
                   Upload tài liệu
                 </Button>
@@ -348,7 +349,7 @@ export default function Materials() {
                     >
                       {selectedFile ? (
                         <div className="flex items-center justify-center gap-2">
-                          <FileText className="h-6 w-6 text-primary" />
+                          <FileText className="h-5 w-5" />
                           <span className="text-sm font-medium">{selectedFile.name}</span>
                           <span className="text-xs text-muted-foreground">
                             ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
@@ -396,9 +397,7 @@ export default function Materials() {
 
         {/* Content */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : materials && materials.length > 0 ? (
           <Card>
             <ul className="divide-y divide-border">
@@ -412,7 +411,7 @@ export default function Materials() {
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <div className="shrink-0 rounded-lg bg-primary/10 p-2">
-                        <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
+                        <FileText className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="break-words font-semibold">{material.title}</h3>
@@ -481,14 +480,14 @@ export default function Materials() {
             </ul>
           </Card>
         ) : (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Chưa có tài liệu</h3>
-              <p className="text-muted-foreground text-center mb-4">
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><FileText className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Chưa có tài liệu</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
                 Upload tài liệu giáo án PDF hoặc Word để chia sẻ trong đội ngũ giáo lý viên
               </p>
-              <Button variant="gold" onClick={() => setIsDialogOpen(true)}>
+              <Button onClick={() => setIsDialogOpen(true)}>
                   <Plus className="mr-2 h-4 w-4" />
                   Upload tài liệu
                 </Button>

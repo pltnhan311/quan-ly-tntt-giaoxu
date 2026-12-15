@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -152,7 +153,7 @@ export default function Reports() {
       title="Báo cáo" 
       subtitle="Thống kê chuyên cần, điểm danh lễ và điểm số"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Filters */}
         <Card variant="flat" className="border-border/80 bg-card/80">
           <CardContent className="pt-6">
@@ -162,7 +163,7 @@ export default function Reports() {
                   Chi đoàn cần xem
                 </label>
                 <Select value={selectedClass} onValueChange={setSelectedClass}>
-                  <SelectTrigger id="reports-class" className="h-11 w-full sm:w-[260px]">
+                  <SelectTrigger id="reports-class" className="w-full sm:w-[260px]">
                     <SelectValue placeholder="Chọn lớp" />
                   </SelectTrigger>
                   <SelectContent>
@@ -186,17 +187,15 @@ export default function Reports() {
             </CardContent>
           </Card>
         ) : isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : (
           <>
             {/* Summary Stats */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               <Card variant="elevated">
                 <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
-                    <Users className="h-6 w-6 text-success" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Users className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">TB Chuyên cần</p>
@@ -206,8 +205,8 @@ export default function Reports() {
               </Card>
               <Card variant="elevated">
                 <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                    <Church className="h-6 w-6 text-primary" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Church className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">TB Tham dự lễ</p>
@@ -215,10 +214,10 @@ export default function Reports() {
                   </div>
                 </CardContent>
               </Card>
-              <Card variant="gold">
+              <Card variant="elevated">
                 <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10">
-                    <TrendingUp className="h-6 w-6 text-accent" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <TrendingUp className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">ĐTB lớp</p>
@@ -230,7 +229,7 @@ export default function Reports() {
 
             {/* Reports Tabs */}
             <Tabs defaultValue="attendance" className="space-y-6">
-              <TabsList className="grid h-11 w-full grid-cols-3 bg-muted/70 p-1 lg:w-[400px]">
+              <TabsList className="grid w-full grid-cols-3 bg-muted/70 p-1 lg:w-[400px]">
                 <TabsTrigger value="attendance">Chuyên cần</TabsTrigger>
                 <TabsTrigger value="mass">Tham dự lễ</TabsTrigger>
                 <TabsTrigger value="scores">Điểm số</TabsTrigger>
