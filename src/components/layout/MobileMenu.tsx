@@ -10,7 +10,7 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
   const close = () => onOpenChange(false);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="flex w-72 flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground">
+      <SheetContent side="left" onOpenAutoFocus={event => event.preventDefault()} className="flex w-72 flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground">
         <SheetHeader className="flex h-16 justify-center px-5">
           <SheetTitle className="text-left">
             <span onClick={close}><SidebarBrand /></span>
