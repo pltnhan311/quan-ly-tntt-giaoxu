@@ -8,7 +8,7 @@ export function ScoreBadge({ score }: { score: number | null }) {
 
   const shown = round1(score);
   if (shown >= 8) return <Badge variant="success">{shown}</Badge>;
-  if (shown >= 6.5) return <Badge variant="gold">{shown}</Badge>;
+  if (shown >= 6.5) return <Badge variant="brand">{shown}</Badge>;
   if (shown >= 5) return <Badge variant="warning">{shown}</Badge>;
   return <Badge variant="destructive">{shown}</Badge>;
 }

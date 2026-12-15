@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -188,17 +189,17 @@ export default function Scores() {
 
   return (
     <MainLayout
-      title="Quản lý Điểm số"
+      title="Điểm số"
       subtitle="Nhập và xem điểm kiểm tra, điểm cuối kỳ theo học kỳ"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Class averages */}
         {selectedClass && (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             <Card variant="elevated">
               <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10">
-                  <Star className="h-6 w-6 text-accent" aria-hidden="true" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <Star className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">ĐTB lớp học kỳ 1</p>
@@ -208,8 +209,8 @@ export default function Scores() {
             </Card>
             <Card variant="elevated">
               <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                  <BookOpen className="h-6 w-6 text-primary" aria-hidden="true" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">ĐTB lớp học kỳ 2</p>
@@ -219,8 +220,8 @@ export default function Scores() {
             </Card>
             <Card variant="elevated">
               <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
-                  <Award className="h-6 w-6 text-success" aria-hidden="true" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <Award className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">ĐTB lớp cả năm</p>
@@ -238,7 +239,7 @@ export default function Scores() {
               <div className="max-w-xs flex-1 space-y-2">
                 <label htmlFor="scores-class" className="text-sm font-medium">Chọn lớp</label>
                 <Select value={selectedClass} onValueChange={handleClassChange} disabled={isEditing}>
-                  <SelectTrigger id="scores-class" className="h-11">
+                  <SelectTrigger id="scores-class" >
                     <SelectValue placeholder="Chọn lớp để nhập điểm" />
                   </SelectTrigger>
                   <SelectContent>
@@ -254,7 +255,7 @@ export default function Scores() {
               {selectedClass && classStudents.length > 0 && (
                 <>
                   <Tabs value={tab} onValueChange={value => setTab(value as Tab)}>
-                    <TabsList className="h-11">
+                    <TabsList >
                       <TabsTrigger value="1" disabled={isEditing}>Học kỳ 1</TabsTrigger>
                       <TabsTrigger value="2" disabled={isEditing}>Học kỳ 2</TabsTrigger>
                       <TabsTrigger value="year" disabled={isEditing}>Cả năm</TabsTrigger>
@@ -268,7 +269,7 @@ export default function Scores() {
                       <Button
                         variant={isEditing ? 'outline' : 'gold'}
                         onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
-                        className="h-11"
+                        
                         disabled={saveScores.isPending}
                       >
                         {isEditing ? 'Hủy' : 'Nhập điểm'}
@@ -277,7 +278,7 @@ export default function Scores() {
                         <Button
                           variant="success"
                           onClick={handleSave}
-                          className="h-11"
+                          
                           disabled={saveScores.isPending || invalidKeys.size > 0}
                         >
                           {saveScores.isPending ? (
@@ -298,23 +299,21 @@ export default function Scores() {
 
         {/* Scores */}
         {!selectedClass ? (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Database className="mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
-              <h3 className="mb-2 text-lg font-semibold">Chọn lớp để nhập điểm</h3>
-              <p className="text-center text-muted-foreground">Vui lòng chọn lớp học từ danh sách phía trên</p>
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Chọn lớp để nhập điểm</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Vui lòng chọn lớp học từ danh sách phía trên</p>
             </CardContent>
           </Card>
         ) : isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-label="Đang tải" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : classStudents.length === 0 ? (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Users className="mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
-              <h3 className="mb-2 text-lg font-semibold">Lớp chưa có đoàn viên</h3>
-              <p className="text-center text-muted-foreground">Vui lòng thêm đoàn viên vào lớp trước khi nhập điểm</p>
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Users className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Lớp chưa có đoàn viên</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Vui lòng thêm đoàn viên vào lớp trước khi nhập điểm</p>
             </CardContent>
           </Card>
         ) : (
