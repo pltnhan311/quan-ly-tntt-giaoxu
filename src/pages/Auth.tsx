@@ -89,10 +89,10 @@ export default function Auth() {
           />
           {/* Dark at the bottom (about 80%), fading out at 60% of the height; sky and towers stay bright. */}
           <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black/80 via-black/45 to-transparent" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 p-5 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)] lg:p-8">
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6),0_2px_10px_rgba(0,0,0,0.35)] lg:p-8">
             <p className="font-heading text-lg font-semibold lg:text-[30px] lg:leading-tight">Giáo xứ Xóm Chiếu</p>
-            <p className="mt-1 text-sm italic lg:text-[19px]">“Hãy để trẻ em đến với Thầy”</p>
-            <p className="mt-0.5 text-xs text-white/70 lg:text-[13px]">Mc 10,14</p>
+            <p className="mt-1.5 text-sm font-medium italic lg:mt-2.5 lg:text-[19px]">“Hãy để trẻ em đến với Thầy”</p>
+            <p className="mt-1 text-[13px] text-white/90 lg:mt-2 lg:text-[15px]">Mc 10,14</p>
           </div>
         </div>
       </section>
