@@ -12,8 +12,6 @@ const cardVariants = cva(
         elevated: "shadow-custom-md",
         flat: "shadow-none",
         interactive: "shadow-custom-md hover:shadow-custom-lg cursor-pointer",
-        // Legacy name: looks like elevated.
-        gold: "shadow-custom-md",
       },
     },
     defaultVariants: {

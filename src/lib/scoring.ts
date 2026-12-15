@@ -101,12 +101,12 @@ export function parseScoreInput(text: string): { ok: true; value: number | null 
 }
 
 // Ranking from the year average: 8 and above Giỏi, 6.5 and above Khá, 5 and above Trung bình, below 5 Yếu.
-export type RankTone = 'success' | 'gold' | 'secondary' | 'destructive';
+export type RankTone = 'success' | 'brand' | 'warning' | 'danger';
 
 export function rankOf(average: number): { label: string; tone: RankTone } {
   const shown = round1(average);
   if (shown >= 8) return { label: 'Giỏi', tone: 'success' };
-  if (shown >= 6.5) return { label: 'Khá', tone: 'gold' };
-  if (shown >= 5) return { label: 'Trung bình', tone: 'secondary' };
-  return { label: 'Yếu', tone: 'destructive' };
+  if (shown >= 6.5) return { label: 'Khá', tone: 'brand' };
+  if (shown >= 5) return { label: 'Trung bình', tone: 'warning' };
+  return { label: 'Yếu', tone: 'danger' };
 }

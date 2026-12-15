@@ -267,7 +267,7 @@ export default function Scores() {
                   {canManage && term && (
                     <>
                       <Button
-                        variant={isEditing ? 'outline' : 'gold'}
+                        variant={isEditing ? 'outline' : 'default'}
                         onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
                         
                         disabled={saveScores.isPending}

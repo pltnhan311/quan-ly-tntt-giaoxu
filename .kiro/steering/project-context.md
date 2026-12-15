@@ -100,6 +100,8 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Chưa rà soát:** đã rà soát hết các module chính.
 
+**Giao diện (nhánh `ui-ux-design-system`):** đã chuẩn hóa toàn app theo giao diện cam hổ phách chủ dự án duyệt (sidebar sáng, tiêu đề trang trong nội dung, component dùng chung ở `src/components/common/`). Quy tắc: `.kiro/steering/design-system.md`. Ưu tiên máy tính; tối ưu điện thoại để đợt sau. Có tài khoản admin thử nghiệm để tự chụp màn hình kiểm tra (chủ dự án cấp, không ghi mật khẩu vào repo).
+
 **Có thể xem xét làm (chưa ưu tiên, user thấy hiện tại tạm ổn):**
 - Chuyển lên lớp đầu năm: chuyển đoàn viên từ chi đoàn niên khóa cũ sang chi đoàn niên khóa mới (hiện phải tạo lại chi đoàn và nhập đoàn viên bằng CSV).
 - Nhập đoàn viên CSV nhiều chi đoàn trong một file (thêm cột Lớp); hiện mỗi lần một chi đoàn, giới hạn 500 dòng.

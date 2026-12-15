@@ -300,7 +300,7 @@ export function ImportStudentsDialog({
                       <TableCell className="font-medium">{row.name || '-'}</TableCell>
                       <TableCell>
                         {row.gender ? (
-                          <Badge variant={row.gender === 'male' ? 'default' : 'gold'}>
+                          <Badge variant="neutral">
                             {row.gender === 'male' ? 'Nam' : 'Nữ'}
                           </Badge>
                         ) : (

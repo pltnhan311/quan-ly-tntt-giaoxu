@@ -575,7 +575,7 @@ export default function Classes() {
           <div className="p-6"><ListSkeleton /></div>
         ) : filteredClasses.length > 0 ? (
           <div className={userRole === 'admin' ? "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" : "grid grid-cols-1 gap-5 md:grid-cols-2"}>
-            {filteredClasses.map((cls, index) => {
+            {filteredClasses.map((cls) => {
               const isAdmin = userRole === 'admin';
               
               if (isAdmin) {
@@ -584,7 +584,6 @@ export default function Classes() {
                     key={cls.id} 
                     variant="interactive"
                     className="flex cursor-pointer flex-col justify-between overflow-hidden"
-                    style={{ animationDelay: `${index * 100}ms` }}
                     onClick={() => navigate(`/classes/${cls.id}`)}
                   >
                     <CardContent className="p-4 md:p-5 space-y-3">
@@ -661,7 +660,6 @@ export default function Classes() {
                   key={cls.id} 
                   variant="interactive"
                   className="cursor-pointer"
-                  style={{ animationDelay: `${index * 100}ms` }}
                   onClick={() => navigate(`/classes/${cls.id}`)}
                 >
                   <CardHeader>

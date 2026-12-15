@@ -1,0 +1,44 @@
+# Design system (giao diện cam hổ phách)
+
+Áp dụng cho mọi trang và component trong `src/`. Thiết kế đầy đủ: `docs/superpowers/specs/2026-12-15-design-system-design.md`. Chủ dự án đã duyệt kiểu này và không muốn "spam màu" lẫn "xám xịt": có màu cam làm điểm nhấn, còn lại sạch và dịu.
+
+## Màu
+
+- Token ở `:root` trong `src/index.css`. Chỉ dùng token, không dùng màu Tailwind thô (`bg-pink-100`, `text-blue-800`...).
+- `primary` (cam hổ phách): nút chính, mục menu đang chọn (icon), viền focus. Chữ trắng trên nền cam chỉ cho nút/chữ đậm.
+- `secondary` (cam rất nhạt) + `secondary-foreground` (nâu cam đậm): nền mục đang chọn, ô biểu tượng, nút phụ, nhãn brand, liên kết chữ.
+- `accent` là màu hover nhạt của shadcn (ghost, outline, menu). Không dùng `accent` để tô chữ hay nền nổi bật.
+- `muted` / `muted-foreground`: nền phụ, chữ phụ.
+- Trạng thái chỉ ở dạng nhạt: `success` (có mặt, đạt), `warning` (trễ, cần chú ý), `destructive` (vắng, lỗi, xóa), `info` (gợi ý). Dùng `Badge` variant hoặc `Pill` tone, không tự pha.
+- Màu ngành: `branchColor(name)` trong `src/lib/branches.ts` (hồng, xanh lá, xanh dương, vàng, nâu, đỏ, dạng nhạt).
+- Mốc màu tỷ lệ điểm danh: `src/lib/rate.ts` (≥80 xanh, ≥50 vàng, <50 đỏ). Điểm: `ScoreBadge` / `rankOf`.
+- Không gradient, không `shadow-gold`, không banner nền tối trong app.
+
+## Bố cục
+
+- `AppShell`: sidebar sáng 240px (thu gọn 80px), header dính 64px với đường dẫn "Nhóm › Trang", nội dung `max-w-6xl`.
+- Mỗi trang bọc trong `<MainLayout title subtitle actions>`; tiêu đề trang do `PageHeader` hiển thị. Tiêu đề trang trùng tên trên menu.
+- Thanh tìm kiếm/lọc và nút đi kèm (Thêm, Import) nằm trong một card phía trên bảng.
+- Khoảng cách giữa các khối: `space-y-6` / `gap-6` (thẻ số `gap-4`).
+
+## Component dùng chung (`src/components/common/`)
+
+- `PageHeader`, `SectionCard` (khối có tiêu đề 16px, icon, mô tả, actions), `IconTile`, `StatTile` (thẻ số; `tone="alert"` khi cần chú ý), `Pill`, `SoftAlert`, `EmptyState`, `ListSkeleton`.
+- Dùng component gốc `src/components/ui/*` (shadcn) đã chỉnh sẵn; không ghi đè chiều cao, bo góc, bóng ở trang.
+
+## Kích thước và chữ
+
+- Nút, ô nhập, ô chọn cao 40px (mặc định). Không thêm `h-11`/`h-12`. Mỗi khu vực một nút chính; còn lại `outline`, `secondary`, `ghost`.
+- Card `rounded-xl`, đệm 24px (thẻ số 20px). Variant: `elevated` cho khối chính, `interactive` cho thẻ bấm được, `flat` cho khối lồng.
+- Ô biểu tượng một kiểu: 40px, `rounded-lg bg-secondary text-primary`.
+- Chữ: tiêu đề trang 24px, tiêu đề khối 16px, nội dung 14px, chú thích 12px. Be Vietnam Pro cho tiêu đề, Noto Sans cho nội dung.
+
+## Hiệu ứng
+
+- Vào trang: một lần cho cả vùng nội dung (`page-enter`, 220ms) do `AppShell` lo. Hover/đổi màu 150ms.
+- Không `animate-fade-in` trên từng thẻ, không `animationDelay`, không nảy/phóng to.
+- Đang tải: `ListSkeleton`/`Skeleton` đúng chỗ nội dung; vòng quay chỉ trong nút đang lưu.
+
+## Kiểm tra khi sửa giao diện
+
+`npx tsc -p tsconfig.app.json --noEmit`, `npx eslint <file>`, `npm run build`, rồi chụp màn hình 1440×900 bằng Edge ẩn để tự soát trước khi đưa chủ dự án xem.

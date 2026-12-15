@@ -17,9 +17,6 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-secondary-foreground underline-offset-4 hover:underline",
         success: "bg-success text-success-foreground font-semibold shadow-custom-sm hover:bg-success/90",
-        // Legacy names kept so pages not yet migrated still compile; they look like the primary button.
-        gold: "bg-primary text-primary-foreground font-semibold shadow-custom-sm hover:bg-primary/90",
-        hero: "bg-primary text-primary-foreground font-semibold shadow-custom-sm hover:bg-primary/90",
       },
       size: {
         default: "h-10 px-4 py-2",

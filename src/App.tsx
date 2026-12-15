@@ -9,8 +9,6 @@ import { AppShell } from "@/components/layout/AppShell";
 
 import Auth from "./pages/Auth";
 const Install = lazy(() => import("./pages/Install"));
-// Throwaway design preview (branch ui-ux-design-system). Remove once the new design is rolled out.
-const DesignPreview = lazy(() => import("./pages/DesignPreview"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const AcademicYears = lazy(() => import("./pages/AcademicYears"));
 const Classes = lazy(() => import("./pages/Classes"));
@@ -69,7 +67,6 @@ function AppRoutes() {
       <Routes>
         <Route path="/auth" element={isAuthenticated ? <Navigate to={getDefaultRoute()} replace /> : <Auth />} />
         <Route path="/install" element={<Install />} />
-        <Route path="/design-preview" element={<DesignPreview />} />
         <Route path="/" element={<Navigate to={getDefaultRoute()} replace />} />
 
         {/* Signed-in pages share one layout (sidebar and header), so it is not rebuilt on every navigation. */}

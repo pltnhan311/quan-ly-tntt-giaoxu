@@ -44,7 +44,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { BRANCH_COLORS, BRANCH_ORDER } from '@/lib/branches';
+import { BRANCH_ORDER, branchColor } from '@/lib/branches';
 
 export default function AcademicYears() {
   const { data: academicYears, isLoading } = useAcademicYears();
@@ -234,7 +234,8 @@ export default function AcademicYears() {
               return (
                 <Card 
                   key={year.id} 
-                  variant={year.is_active ? 'gold' : 'elevated'}
+                  variant="elevated"
+                  className={year.is_active ? 'border-primary/40' : undefined}
                 >
                   <CardHeader className="flex flex-col gap-4 pb-3 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
                     <div className="flex-1">
@@ -324,7 +325,7 @@ export default function AcademicYears() {
                             {[...expandedBranches]
                               .sort((a, b) => (BRANCH_ORDER[a.name] ?? Number.MAX_SAFE_INTEGER) - (BRANCH_ORDER[b.name] ?? Number.MAX_SAFE_INTEGER))
                               .map((branch) => {
-                              const colorClass = BRANCH_COLORS[branch.name] || 'bg-gray-100 text-gray-800 border-gray-200';
+                              const colorClass = branchColor(branch.name);
                               const branchClasses = (classes || []).filter(c => c.branch_id === branch.id);
                               const assignedToAnotherBranch = new Set(
                                 (expandedBranches || [])

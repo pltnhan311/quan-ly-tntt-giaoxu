@@ -19,8 +19,7 @@ const badgeVariants = cva(
         success: "bg-success/10 text-success",
         warning: "bg-warning/15 text-warning-foreground",
         info: "bg-info/10 text-info",
-        // Legacy names
-        gold: "bg-secondary text-secondary-foreground",
+        // Attendance statuses
         present: "bg-success/10 text-success",
         absent: "bg-destructive/10 text-destructive",
         late: "bg-warning/15 text-warning-foreground",

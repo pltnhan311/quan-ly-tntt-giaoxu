@@ -921,7 +921,7 @@ export default function Students() {
                                 {enrollment.academic_years?.name || 'Không xác định'} · Từ {formatDate(enrollment.started_on)}
                               </p>
                             </div>
-                            <Badge variant={enrollment.ended_on ? 'outline' : 'gold'}>
+                            <Badge variant={enrollment.ended_on ? 'outline' : 'brand'}>
                               {enrollment.ended_on ? 'Đã chuyển' : 'Hiện tại'}
                             </Badge>
                           </div>
