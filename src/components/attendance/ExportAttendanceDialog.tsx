@@ -75,7 +75,7 @@ export function ExportAttendanceDialog({
 
       if (studentsError) throw studentsError;
       if (!students || students.length === 0) {
-        toast.error('Lớp chưa có học viên');
+        toast.error('Chi đoàn chưa có đoàn viên');
         return;
       }
 
@@ -196,7 +196,7 @@ export function ExportAttendanceDialog({
               Báo cáo sẽ bao gồm:
             </p>
             <ul className="mt-2 text-sm text-muted-foreground list-disc list-inside space-y-1">
-              <li>Danh sách học viên (Tên Thánh, Họ và Tên)</li>
+              <li>Danh sách đoàn viên (Tên Thánh, Họ và Tên)</li>
               <li>Cột TL (Thánh lễ) cho mỗi Chủ nhật</li>
               <li>Cột GL (Giáo lý) cho mỗi Chủ nhật</li>
               <li>Cột ĐIỂM cho mỗi tuần</li>

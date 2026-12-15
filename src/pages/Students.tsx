@@ -286,7 +286,7 @@ export default function Students() {
   // Export students to CSV
   const handleExportStudents = () => {
     if (!filteredStudents.length) {
-      toast.error('Không có học viên để xuất');
+      toast.error('Không có đoàn viên để xuất');
       return;
     }
 
@@ -459,7 +459,7 @@ export default function Students() {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="phone">SĐT học viên</Label>
+                          <Label htmlFor="phone">SĐT đoàn viên</Label>
                           <Input
                             id="phone"
                             placeholder="0901234567"
@@ -498,7 +498,7 @@ export default function Students() {
                             Đang thêm...
                           </>
                         ) : (
-                          'Thêm học viên'
+                          'Thêm đoàn viên'
                         )}
                       </Button>
                     </DialogFooter>
@@ -726,7 +726,7 @@ export default function Students() {
             {editingStudent && (
               <>
                 <DialogHeader>
-                  <DialogTitle>Chỉnh sửa thông tin học viên</DialogTitle>
+                  <DialogTitle>Chỉnh sửa thông tin đoàn viên</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -790,7 +790,7 @@ export default function Students() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>SĐT học viên</Label>
+                      <Label>SĐT đoàn viên</Label>
                       <Input
                         value={editingStudent.phone || ''}
                         onChange={(e) => setEditingStudent({ ...editingStudent, phone: e.target.value })}
@@ -838,7 +838,7 @@ export default function Students() {
             {selectedStudent && (
               <>
                 <DialogHeader>
-                  <DialogTitle>Hồ sơ học viên</DialogTitle>
+                  <DialogTitle>Hồ sơ đoàn viên</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-6 py-4">
                   <div className="flex items-center gap-4">
@@ -882,7 +882,7 @@ export default function Students() {
                       <div className="flex items-center gap-3 rounded-lg border p-3">
                         <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                         <div>
-                          <p className="text-sm text-muted-foreground">SĐT học viên</p>
+                          <p className="text-sm text-muted-foreground">SĐT đoàn viên</p>
                           <a className="font-medium hover:underline" href={`tel:${selectedStudent.phone}`}>
                             {selectedStudent.phone}
                           </a>

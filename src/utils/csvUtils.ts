@@ -131,7 +131,7 @@ export function parsePhone(raw: string): { value: string; valid: boolean } {
 
 // Turn the rows of a student file into checked rows. The first row is the header.
 // Fixed columns: STT, Tên Thánh, Họ và Tên, Giới Tính, Ngày Sinh, Địa Chỉ.
-// Phone columns are optional and found by their header ("SĐT học viên", "SĐT phụ huynh"),
+// Phone columns are optional and found by their header ("SĐT đoàn viên", "SĐT phụ huynh"),
 // so older files without them, or with other columns after the address, still import.
 export function parseStudentRows(rows: string[][]): StudentImportRow[] {
   const header = (rows[0] ?? []).map(normalizeHeader);
@@ -158,7 +158,7 @@ export function parseStudentRows(rows: string[][]): StudentImportRow[] {
         ? `Ngày sinh "${row[4].trim()}" không hợp lệ (cần dd/mm/yyyy)`
         : 'Thiếu ngày sinh (dd/mm/yyyy)';
     } else if (!phone.valid) {
-      error = `SĐT học viên "${phone.value}" không hợp lệ`;
+      error = `SĐT đoàn viên "${phone.value}" không hợp lệ`;
     } else if (!parentPhone.valid) {
       error = `SĐT phụ huynh "${parentPhone.value}" không hợp lệ`;
     }
@@ -194,7 +194,7 @@ export function generateStudentCSV(students: Array<{
   parent_phone: string | null;
   class_name: string;
 }>): string {
-  const header = 'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ,SĐT học viên,SĐT phụ huynh,Lớp';
+  const header = 'STT,Tên Thánh,Họ và Tên,Giới Tính,Ngày Sinh,Địa Chỉ,SĐT đoàn viên,SĐT phụ huynh,Lớp';
   const asText = (phone: string | null) => (phone ? `="${phone}"` : '');
 
   const rows = students.map((student, index) => {
