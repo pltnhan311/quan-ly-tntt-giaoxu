@@ -38,74 +38,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-
-// ---- Small building blocks proposed for the design system -------------------------
-
-type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
-
-const toneClass: Record<Tone, string> = {
-  neutral: 'bg-muted text-muted-foreground',
-  brand: 'bg-secondary text-secondary-foreground',
-  success: 'bg-success/10 text-success',
-  warning: 'bg-warning/15 text-warning-foreground',
-  danger: 'bg-destructive/10 text-destructive',
-  info: 'bg-[hsl(var(--info)/0.1)] text-[hsl(var(--info))]',
-};
-
-function Pill({ tone = 'neutral', children }: { tone?: Tone; children: React.ReactNode }) {
-  return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium', toneClass[tone])}>
-      {children}
-    </span>
-  );
-}
-
-function IconTile({ icon: Icon }: { icon: typeof Users }) {
-  return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-      <Icon className="h-5 w-5" />
-    </div>
-  );
-}
-
-function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
-  return (
-    <Card variant="elevated" className="rounded-xl">
-      <CardHeader className="p-6 pb-4 md:p-6 md:pb-4">
-        <CardTitle className="font-heading text-base font-semibold">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent className="p-6 pt-0 md:p-6 md:pt-0">{children}</CardContent>
-    </Card>
-  );
-}
-
-function StatTile({ label, value, hint, icon }: { label: string; value: string; hint: string; icon: typeof Users }) {
-  return (
-    <Card variant="elevated" className="rounded-xl transition-shadow duration-200 hover:shadow-custom-lg">
-      <CardContent className="flex items-start justify-between gap-4 p-5 md:p-5">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-        </div>
-        <IconTile icon={icon} />
-      </CardContent>
-    </Card>
-  );
-}
-
-function SoftAlert({ tone, icon: Icon, title, children }: { tone: Tone; icon: typeof Info; title: string; children: React.ReactNode }) {
-  return (
-    <div className={cn('flex gap-3 rounded-lg px-4 py-3', toneClass[tone])}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-      <div className="text-sm">
-        <p className="font-semibold">{title}</p>
-        <p className="opacity-90">{children}</p>
-      </div>
-    </div>
-  );
-}
+import type { Tone } from '@/lib/tones';
+import { Pill } from '@/components/common/Pill';
+import { SectionCard as Section } from '@/components/common/SectionCard';
+import { StatTile } from '@/components/common/StatTile';
+import { SoftAlert } from '@/components/common/SoftAlert';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 
 // ---- Mock data --------------------------------------------------------------------
 
@@ -390,29 +329,11 @@ export default function DesignPreview() {
               </Section>
 
               <Section title="Trạng thái trống" description="Khi chưa có dữ liệu: biểu tượng, một câu giải thích, một nút hành động.">
-                <div className="flex flex-col items-center rounded-lg border border-dashed py-8 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
-                    <BookOpen className="h-5 w-5" />
-                  </div>
-                  <p className="mt-3 font-medium">Chưa có tài liệu nào</p>
-                  <p className="mt-1 max-w-xs text-sm text-muted-foreground">Tải tài liệu lên để giáo lý viên trong chi đoàn cùng xem.</p>
-                  <Button className="mt-4" size="sm"><Plus className="h-4 w-4" />Tải tài liệu</Button>
-                </div>
+                <EmptyState icon={BookOpen} title="Chưa có tài liệu nào" description="Tải tài liệu lên để giáo lý viên trong chi đoàn cùng xem." action={<Button size="sm"><Plus className="h-4 w-4" />Tải tài liệu</Button>} />
               </Section>
 
               <Section title="Đang tải" description="Khung xám nhấp nháy nhẹ đúng chỗ nội dung sắp hiện, thay cho vòng quay.">
-                <div className="space-y-3">
-                  {[0, 1, 2].map(index => (
-                    <div key={index} className="flex items-center gap-3">
-                      <Skeleton className="h-8 w-8 rounded-full bg-foreground/[0.07]" />
-                      <div className="flex-1 space-y-1.5">
-                        <Skeleton className="h-3.5 w-1/2 bg-foreground/[0.07]" />
-                        <Skeleton className="h-3 w-1/3 bg-foreground/[0.05]" />
-                      </div>
-                      <Skeleton className="h-5 w-14 rounded-full bg-foreground/[0.07]" />
-                    </div>
-                  ))}
-                </div>
+                <ListSkeleton rows={3} />
               </Section>
             </div>
 
