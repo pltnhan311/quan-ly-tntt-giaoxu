@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -56,7 +58,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
 import { useMyProfile } from '@/hooks/useMyProfile';
 import { useAuth } from '@/contexts/AuthContext';
-import { Plus, Search, Eye, Pencil, User, Phone, MapPin, Calendar, Loader2, Database, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, User, Users, Phone, MapPin, Calendar, Loader2, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { ImportStudentsDialog } from '@/components/students/ImportStudentsDialog';
 import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvUtils';
@@ -318,13 +320,13 @@ export default function Students() {
 
   return (
     <MainLayout 
-      title="Quản lý Học viên" 
-      subtitle="Danh sách và thông tin học viên"
+      title="Đoàn viên" 
+      subtitle="Danh sách và thông tin đoàn viên theo chi đoàn"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Filters */}
-        <Card variant="flat" className="border-border/80 bg-card/80">
-          <CardContent className="pt-6">
+        <Card variant="elevated">
+          <CardContent className="p-4">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex flex-1 flex-col gap-4 sm:flex-row">
                 <div className="relative min-w-0 flex-1 sm:max-w-sm">
@@ -332,7 +334,7 @@ export default function Students() {
                   <Input
                     type="search"
                     aria-label="Tìm kiếm đoàn viên"
-                    placeholder="Tìm theo tên hoặc mã HV..."
+                    placeholder="Tìm theo tên, tên thánh..."
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
@@ -348,7 +350,7 @@ export default function Students() {
                   setNewStudent(current => ({ ...current, class_id: val === 'all' ? '' : val }));
                   setSearchParams(val ? { classId: val } : {});
                 }}>
-                  <SelectTrigger className="h-11 w-full sm:w-[180px]">
+                  <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Chọn chi đoàn" />
                   </SelectTrigger>
                   <SelectContent>
@@ -364,7 +366,7 @@ export default function Students() {
               <div className="flex flex-wrap gap-2 xl:justify-end">
                   <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="h-11">
+                    <Button variant="outline" >
                       <MoreHorizontal className="mr-2 h-4 w-4" />
                       Thêm
                     </Button>
@@ -387,8 +389,7 @@ export default function Students() {
                   <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
                         <Button
-                        variant="gold"
-                        className="h-11"
+                        
                         disabled={!selectedClass || !classes || classes.length === 0}
                         onClick={() => setNewStudent(current => ({ ...current, class_id: selectedClass }))}
                       >
@@ -548,19 +549,14 @@ export default function Students() {
 
         {/* Students Table */}
         {!selectedClass ? (
-          <Card className="p-8 text-center bg-card">
-            <div className="flex flex-col items-center justify-center space-y-3">
-              <Database className="h-12 w-12 text-muted-foreground" />
-              <p className="text-muted-foreground font-medium">Vui lòng chọn chi đoàn ở bộ lọc phía trên để xem danh sách đoàn viên.</p>
-            </div>
+          <Card variant="elevated" className="p-6">
+            <EmptyState icon={Users} title="Chọn một chi đoàn" description="Chọn chi đoàn ở bộ lọc phía trên để xem danh sách đoàn viên." />
           </Card>
         ) : (
           <Card variant="elevated">
             <CardContent className="p-0">
               {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                </div>
+                <div className="p-6"><ListSkeleton /></div>
               ) : filteredStudents.length > 0 ? (
                 <>
                 <div className="overflow-x-auto">
@@ -593,7 +589,7 @@ export default function Students() {
                       </TableCell>
                       <TableCell>{formatDate(student.birth_date)}</TableCell>
                       <TableCell>
-                        <Badge variant={student.gender === 'male' ? 'default' : 'gold'}>
+                        <Badge variant="neutral">
                           {student.gender === 'male' ? 'Nam' : 'Nữ'}
                         </Badge>
                       </TableCell>
@@ -685,18 +681,12 @@ export default function Students() {
               )}
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center py-12">
-                <Database className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground mb-2">
-                  {showInactive ? 'Chưa có đoàn viên nào đã nghỉ' : 'Chưa có học viên nào'}
-                </p>
-                {!showInactive && (
-                  <p className="text-sm text-muted-foreground">
-                  {!classes || classes.length === 0 
-                    ? 'Hãy tạo lớp học trước khi thêm học viên'
-                    : 'Nhấn "Thêm học viên" để bắt đầu'}
-                  </p>
-                )}
+              <div className="p-6">
+                <EmptyState
+                  icon={Users}
+                  title={showInactive ? 'Chưa có đoàn viên nào đã nghỉ' : 'Chi đoàn chưa có đoàn viên'}
+                  description={showInactive ? undefined : !classes || classes.length === 0 ? 'Hãy tạo chi đoàn trước khi thêm đoàn viên.' : 'Bấm "Thêm đoàn viên" hoặc nhập từ file CSV để bắt đầu.'}
+                />
               </div>
             )}
           </CardContent>
