@@ -29,9 +29,9 @@ function Brand() {
         height={96}
         className="h-24 w-24 shrink-0 drop-shadow-[0_6px_10px_rgba(60,40,20,0.18)]"
       />
-      <div className="leading-tight">
-        <p className="font-heading text-lg font-semibold text-foreground">Giáo Lý Xóm Chiếu</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">Đoàn Thiếu Nhi Thánh Thể</p>
+      <div className="flex flex-col justify-center">
+        <p className="font-heading text-[23px] font-semibold leading-tight text-foreground">Giáo Lý Xóm Chiếu</p>
+        <p className="mt-1 text-[15px] leading-snug text-muted-foreground">Đoàn Thiếu Nhi Thánh Thể</p>
       </div>
     </div>
   );
@@ -89,27 +89,28 @@ export default function Auth() {
           />
           {/* Dark at the bottom (about 80%), fading out at 60% of the height; sky and towers stay bright. */}
           <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black/80 via-black/45 to-transparent" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 p-5 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)] lg:p-8">
-            <p className="font-heading text-lg font-semibold lg:text-2xl">Giáo xứ Xóm Chiếu</p>
-            <p className="mt-1 text-sm lg:text-base">“Hãy để trẻ em đến với Thầy”</p>
-            <p className="mt-0.5 text-xs text-white/70">Mc 10,14</p>
+          {/* On desktop the caption sits about 90px higher, above the taxi and motorbike at the bottom. */}
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)] lg:px-10 lg:pb-[120px]">
+            <p className="font-heading text-lg font-bold leading-tight lg:text-[38px]">Giáo xứ Xóm Chiếu</p>
+            <p className="mt-1 text-sm italic lg:mt-3 lg:text-[23px] lg:leading-snug">“Hãy để trẻ em đến với Thầy”</p>
+            <p className="mt-0.5 text-xs not-italic text-white/70 lg:mt-2 lg:text-sm">Mc 10,14</p>
           </div>
         </div>
       </section>
 
       {/* Form */}
-      <section aria-label="Đăng nhập hệ thống" className="flex items-center justify-center px-6 pb-10 pt-6 sm:px-10 lg:py-10">
+      <section aria-label="Đăng nhập hệ thống" className="flex items-center justify-center px-6 pb-10 pt-6 sm:px-10 lg:min-h-dvh lg:py-5">
         <div className="page-enter w-full max-w-sm">
           <Brand />
 
           <div className="mt-8">
-            <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">Đăng nhập</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Dùng tài khoản do quản trị viên cấp cho bạn.</p>
+            <h1 className="font-heading text-[26px] font-semibold tracking-tight text-foreground">Đăng nhập</h1>
+            <p className="mt-1 text-[15px] text-muted-foreground">Dùng tài khoản do quản trị viên cấp cho bạn.</p>
           </div>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="login-email">Email</Label>
+              <Label htmlFor="login-email" className="text-[15px]">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
@@ -120,14 +121,14 @@ export default function Auth() {
                   placeholder="ten@example.com"
                   value={loginEmail}
                   onChange={event => { setLoginEmail(event.target.value); setError(null); }}
-                  className="pl-10"
+                  className="h-[52px] pl-10 text-[15px] md:text-[15px]"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="login-password">Mật khẩu</Label>
+              <Label htmlFor="login-password" className="text-[15px]">Mật khẩu</Label>
               <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
@@ -137,7 +138,7 @@ export default function Auth() {
                   placeholder="Nhập mật khẩu"
                   value={loginPassword}
                   onChange={event => { setLoginPassword(event.target.value); setError(null); }}
-                  className="px-10"
+                  className="h-[52px] px-10 text-[15px] md:text-[15px]"
                   required
                 />
                 <button
@@ -145,7 +146,7 @@ export default function Auth() {
                   onClick={() => setShowPassword(value => !value)}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   aria-pressed={showPassword}
-                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -154,7 +155,7 @@ export default function Auth() {
 
             {error && <SoftAlert tone="danger" title={error} />}
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="h-[52px] w-full text-[15px]" disabled={isLoading}>
               {isLoading && <Loader2 className="animate-spin" />}
               {isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </Button>
