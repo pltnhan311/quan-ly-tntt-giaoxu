@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -322,7 +323,7 @@ export default function Attendance() {
       title="Điểm danh"
       subtitle="Điểm danh Giáo lý và Thánh lễ"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         <ExportAttendanceDialog
           open={isExportDialogOpen}
           onOpenChange={setIsExportDialogOpen}
@@ -337,7 +338,7 @@ export default function Attendance() {
                 <div className="max-w-xs flex-1 space-y-2">
                   <label htmlFor="attendance-class" className="text-sm font-medium">Chọn lớp</label>
                   <Select value={selectedClass} onValueChange={handleClassChange}>
-                    <SelectTrigger id="attendance-class" className="h-11">
+                    <SelectTrigger id="attendance-class" >
                       <SelectValue placeholder="Chọn lớp để điểm danh" />
                     </SelectTrigger>
                     <SelectContent>
@@ -352,7 +353,7 @@ export default function Attendance() {
                 <div className="max-w-[100px] flex-1 space-y-2">
                   <label htmlFor="attendance-year" className="text-sm font-medium">Năm</label>
                   <Select value={String(selectedYear)} onValueChange={handleYearChange}>
-                    <SelectTrigger id="attendance-year" className="h-11">
+                    <SelectTrigger id="attendance-year" >
                       <SelectValue placeholder="Năm" />
                     </SelectTrigger>
                     <SelectContent>
@@ -367,7 +368,7 @@ export default function Attendance() {
                 <div className="max-w-[130px] flex-1 space-y-2">
                   <label htmlFor="attendance-month" className="text-sm font-medium">Tháng</label>
                   <Select value={String(selectedMonth)} onValueChange={handleMonthChange}>
-                    <SelectTrigger id="attendance-month" className="h-11">
+                    <SelectTrigger id="attendance-month" >
                       <SelectValue placeholder="Tháng" />
                     </SelectTrigger>
                     <SelectContent>
@@ -382,7 +383,7 @@ export default function Attendance() {
                 <div className="max-w-[150px] flex-1 space-y-2">
                   <label htmlFor="attendance-date" className="text-sm font-medium">Ngày (Chủ nhật)</label>
                   <Select value={selectedDate} onValueChange={handleDateChange}>
-                    <SelectTrigger id="attendance-date" className="h-11">
+                    <SelectTrigger id="attendance-date" >
                       <SelectValue placeholder="Chọn ngày" />
                     </SelectTrigger>
                     <SelectContent>
@@ -398,7 +399,7 @@ export default function Attendance() {
                   </Select>
                 </div>
               </div>
-              <Button variant="outline" className="h-11" onClick={() => setIsExportDialogOpen(true)}>
+              <Button variant="outline"  onClick={() => setIsExportDialogOpen(true)}>
                 <Download className="mr-2 h-4 w-4" />
                 Xuất báo cáo
               </Button>
@@ -407,25 +408,23 @@ export default function Attendance() {
         </Card>
 
         {!selectedClass ? (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Database className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Chọn lớp để điểm danh</h3>
-              <p className="text-muted-foreground text-center">
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Chọn lớp để điểm danh</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Vui lòng chọn lớp học từ danh sách phía trên
               </p>
             </CardContent>
           </Card>
         ) : isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : classStudents.length === 0 ? (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Users className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Lớp chưa có đoàn viên</h3>
-              <p className="text-muted-foreground text-center">
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Users className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Lớp chưa có đoàn viên</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Vui lòng thêm đoàn viên vào lớp trước khi điểm danh
               </p>
             </CardContent>
@@ -465,7 +464,7 @@ export default function Attendance() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2 text-xl">
-                      <Users className="h-5 w-5 text-primary" aria-hidden="true" />
+                      <Users className="h-5 w-5" aria-hidden="true" />
                       {selectedClassInfo?.name} - Chủ nhật {format(parseISO(selectedDate), 'dd/MM/yyyy')}
                     </CardTitle>
                     <div className="mt-2 flex flex-col gap-1.5">
@@ -508,7 +507,7 @@ export default function Attendance() {
                         Chỉnh sửa điểm danh
                       </Button>
                     ) : (
-                      <Button variant="gold" onClick={startEditing} disabled={savedLoading}>
+                      <Button onClick={startEditing} disabled={savedLoading}>
                         <Calendar className="mr-2 h-4 w-4" aria-hidden="true" />
                         Bắt đầu điểm danh
                       </Button>
