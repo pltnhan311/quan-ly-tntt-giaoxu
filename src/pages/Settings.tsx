@@ -46,12 +46,12 @@ export default function Settings() {
   };
 
   return (
-    <MainLayout title="Cài đặt hệ thống" subtitle="Cấu hình chung cho toàn xứ đoàn">
+    <MainLayout title="Cài đặt" subtitle="Cấu hình chung cho toàn xứ đoàn">
       <div className="max-w-3xl space-y-6">
         <Card variant="elevated">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
                 <Clock className="h-5 w-5" />
               </div>
               <div>
@@ -74,7 +74,7 @@ export default function Settings() {
                   onValueChange={value => setForm({ ...form, session_weekday: Number(value) })}
                   disabled={isLoading}
                 >
-                  <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                  <SelectTrigger ><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {WEEKDAY_OPTIONS.map(day => (
                       <SelectItem key={day.value} value={String(day.value)}>{day.label}</SelectItem>
@@ -84,12 +84,12 @@ export default function Settings() {
               </div>
               <div className="space-y-2">
                 <Label>Bắt đầu</Label>
-                <Input type="time" className="h-11" value={form.session_start} disabled={isLoading}
+                <Input type="time"  value={form.session_start} disabled={isLoading}
                   onChange={event => setForm({ ...form, session_start: event.target.value })} />
               </div>
               <div className="space-y-2">
                 <Label>Kết thúc</Label>
-                <Input type="time" className="h-11" value={form.session_end} disabled={isLoading}
+                <Input type="time"  value={form.session_end} disabled={isLoading}
                   onChange={event => setForm({ ...form, session_end: event.target.value })} />
               </div>
             </div>
@@ -97,7 +97,7 @@ export default function Settings() {
               <p className="text-sm text-muted-foreground">
                 Hiển thị: <span className="font-semibold text-foreground">{form.session_start && form.session_end ? formatSessionTime(form) : '-'}</span>
               </p>
-              <Button variant="gold" className="h-11" onClick={handleSave} disabled={isLoading || updateSettings.isPending}>
+              <Button  onClick={handleSave} disabled={isLoading || updateSettings.isPending}>
                 {updateSettings.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Lưu giờ sinh hoạt
               </Button>

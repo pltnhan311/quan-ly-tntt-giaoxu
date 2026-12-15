@@ -92,7 +92,7 @@ export default function Schedule() {
             {isAdmin && (
               <Dialog open={eventOpen} onOpenChange={setEventOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="gold" onClick={() => { setEditingEventId(null); setEventForm(emptyEventForm()); }}>
+                  <Button onClick={() => { setEditingEventId(null); setEventForm(emptyEventForm()); }}>
                     <Plus className="mr-2 h-4 w-4" />Sự kiện chung
                   </Button>
                 </DialogTrigger>
@@ -201,7 +201,7 @@ export default function Schedule() {
 
 function DayCard({ day, items, compact = false }: { day: Date; items: Array<{ id: string; title: string; start: string; end: string; note?: string | null }>; compact?: boolean }) {
   return (
-    <Card className={isSameDay(day, new Date()) ? 'border-accent/50 bg-accent/5' : ''}>
+    <Card className={isSameDay(day, new Date()) ? 'border-primary/30 bg-secondary' : ''}>
       <CardHeader className={compact ? 'p-4 pb-2' : 'pb-3'}>
         <CardTitle className="flex items-center justify-between text-sm">
           <span>{format(day, 'EEEE', { locale: vi })}</span>
@@ -212,7 +212,7 @@ function DayCard({ day, items, compact = false }: { day: Date; items: Array<{ id
         {items.length ? (
           <div className="space-y-2">
             {items.map(item => (
-              <div key={item.id} className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2">
+              <div key={item.id} className="rounded-lg border border-primary/30 bg-secondary px-3 py-2">
                 <p className="font-medium leading-5">{item.title}</p>
                 {(item.start || item.end) && (
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">

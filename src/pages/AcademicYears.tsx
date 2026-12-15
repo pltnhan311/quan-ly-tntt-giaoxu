@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -145,10 +146,10 @@ export default function AcademicYears() {
 
   return (
     <MainLayout 
-      title="Quản lý Niên khóa" 
+      title="Niên khóa" 
       subtitle="Tạo và quản lý các niên khóa học — Tự động tạo 6 ngành mỗi niên khóa"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -158,7 +159,7 @@ export default function AcademicYears() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if (!open) setEditingYearId(null); }}>
             <DialogTrigger asChild>
-              <Button variant="gold" className="h-11" onClick={openCreateDialog}>
+              <Button  onClick={openCreateDialog}>
                 <Plus className="mr-2 h-4 w-4" />
                 Tạo niên khóa
               </Button>
@@ -224,9 +225,7 @@ export default function AcademicYears() {
 
         {/* Academic Years Grid */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : academicYears && academicYears.length > 0 ? (
           <div className="space-y-4">
             {academicYears.map((year) => {
@@ -294,8 +293,8 @@ export default function AcademicYears() {
                   <CardContent>
                     <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                          <GraduationCap className="h-5 w-5 text-primary" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                          <GraduationCap className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="text-2xl font-bold text-foreground">{stats.classCount}</p>
@@ -303,8 +302,8 @@ export default function AcademicYears() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
-                          <Users className="h-5 w-5 text-accent" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                          <Users className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="text-2xl font-bold text-foreground">{stats.studentCount}</p>
@@ -377,14 +376,14 @@ export default function AcademicYears() {
             })}
           </div>
         ) : (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Database className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Chưa có niên khóa nào</h3>
-              <p className="text-muted-foreground text-center mb-4">
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Chưa có niên khóa nào</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
                 Bắt đầu bằng việc tạo niên khóa đầu tiên. Hệ thống sẽ tự động tạo 6 ngành!
               </p>
-              <Button variant="gold" onClick={openCreateDialog}>
+              <Button onClick={openCreateDialog}>
                 <Plus className="mr-2 h-4 w-4" />
                 Tạo niên khóa đầu tiên
               </Button>
