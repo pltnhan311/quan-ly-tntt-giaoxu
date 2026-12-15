@@ -15,13 +15,13 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["favicon.ico", "favicon-48.png", "apple-touch-icon.png", "logo-xu-doan.png"],
       manifest: {
         name: "Quản Lý Giáo Lý - TNTT Giáo xứ Xóm Chiếu",
         short_name: "Giáo Lý",
         description: "Phần mềm quản lý lớp học Giáo lý cho Đoàn Thiếu Nhi Thánh Thể - Giáo xứ Xóm Chiếu",
-        theme_color: "#1e3a5f",
-        background_color: "#0f172a",
+        theme_color: "#FBF8F3",
+        background_color: "#FBF8F3",
         display: "standalone",
         orientation: "portrait",
         scope: "/",
@@ -38,10 +38,11 @@ export default defineConfig(({ mode }) => ({
             type: "image/png",
           },
           {
-            src: "/pwa-512x512.png",
+            // Logo shrunk to the 80% safe zone on white, so Android masks never cut the ring text.
+            src: "/pwa-maskable-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "maskable",
           },
         ],
       },

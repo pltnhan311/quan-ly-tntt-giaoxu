@@ -283,3 +283,32 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Login page (trial): inputs stay white even when the browser autofills them, and keyboard focus
+   shows a clear navy outline taken from the logo. */
+.auth-page .auth-input,
+.auth-page .auth-input:hover,
+.auth-page .auth-input:focus {
+  background-color: #fff;
+  color: hsl(var(--foreground));
+}
+
+.auth-page .auth-input:-webkit-autofill,
+.auth-page .auth-input:-webkit-autofill:hover,
+.auth-page .auth-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: hsl(var(--foreground));
+  caret-color: hsl(var(--foreground));
+  transition: background-color 9999s ease-out 0s;
+}
+
+.auth-page .auth-input:focus-visible {
+  border-color: #2B3990;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+.auth-page :focus-visible {
+  outline: 3px solid #2B3990;
+  outline-offset: 2px;
+}
