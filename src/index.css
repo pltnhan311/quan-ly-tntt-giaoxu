@@ -6,79 +6,69 @@
 
 @layer base {
   :root {
-    /* Modern Liturgical Editorial: ink, parchment, saffron and sage */
-    --primary: 222 47% 18%;
-    --primary-foreground: 38 33% 97%;
+    /* Warm amber design system (approved via /design-preview, see docs/superpowers/specs). */
+    --primary: 30 92% 47%;
+    --primary-foreground: 0 0% 100%;
     --hero-foreground: 38 33% 97%;
-    
-    /* Background - Warm Cream */
-    --background: 42 33% 96%;
-    --foreground: 222 35% 14%;
 
-    /* Card - Pure White with warmth */
+    --background: 40 45% 98%;
+    --foreground: 24 18% 16%;
+
     --card: 0 0% 100%;
-    --card-foreground: 222 35% 14%;
+    --card-foreground: 24 18% 16%;
 
-    /* Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 215 32% 16%;
+    --popover-foreground: 24 18% 16%;
 
-    /* Secondary - Warm Gold */
-    --secondary: 39 68% 90%;
-    --secondary-foreground: 30 44% 20%;
+    /* Soft amber: selected menu item, icon tiles, secondary buttons, branch labels */
+    --secondary: 36 90% 95%;
+    --secondary-foreground: 26 75% 32%;
 
-    /* Muted - Soft Gray with warmth */
-    --muted: 40 20% 91%;
-    --muted-foreground: 220 16% 42%;
+    --muted: 38 30% 95%;
+    --muted-foreground: 25 9% 45%;
 
-    /* Accent - Gold/Amber */
-    --accent: 34 82% 48%;
-    --accent-foreground: 0 0% 100%;
-    --gold: 38 85% 55%;
+    /* Accent is the soft hover tint used by shadcn (ghost, outline, menus). */
+    --accent: 36 90% 94%;
+    --accent-foreground: 26 75% 32%;
+    --gold: 42 95% 54%;
     --gold-foreground: 30 60% 16%;
 
-    /* Destructive */
-    --destructive: 0 72% 51%;
+    --destructive: 4 66% 52%;
     --destructive-foreground: 0 0% 100%;
-
-    /* Success */
-    --success: 156 48% 34%;
+    --success: 152 42% 36%;
     --success-foreground: 0 0% 100%;
+    --warning: 43 96% 48%;
+    --warning-foreground: 32 75% 24%;
+    --info: 206 72% 46%;
+    --info-foreground: 0 0% 100%;
 
-    /* Warning */
-    --warning: 36 90% 48%;
-    --warning-foreground: 28 70% 16%;
+    --border: 36 26% 90%;
+    --input: 36 20% 85%;
+    --ring: 30 92% 47%;
 
-    /* Border & Input */
-    --border: 38 22% 84%;
-    --input: 38 18% 78%;
-    --ring: 34 82% 48%;
+    --radius: 0.75rem;
 
-    --radius: 0.9rem;
+    /* Sidebar: light */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 24 18% 16%;
+    --sidebar-primary: 30 92% 47%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 36 90% 95%;
+    --sidebar-accent-foreground: 26 75% 32%;
+    --sidebar-border: 36 26% 90%;
+    --sidebar-ring: 30 92% 47%;
 
-    /* Sidebar */
-    --sidebar-background: 222 47% 13%;
-    --sidebar-foreground: 38 33% 95%;
-    --sidebar-primary: 38 85% 55%;
-    --sidebar-primary-foreground: 30 60% 16%;
-    --sidebar-accent: 222 34% 22%;
-    --sidebar-accent-foreground: 38 33% 95%;
-    --sidebar-border: 222 24% 24%;
-    --sidebar-ring: 38 85% 55%;
+    /* Gradients are kept only for pages not yet moved to the new design. */
+    --gradient-primary: linear-gradient(135deg, hsl(30 92% 47%), hsl(36 92% 54%));
+    --gradient-gold: linear-gradient(135deg, hsl(36 92% 52%), hsl(30 92% 47%));
+    --gradient-hero: linear-gradient(135deg, hsl(24 24% 18%), hsl(26 22% 28%));
 
-    /* Custom gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(222 47% 18%), hsl(222 38% 28%));
-    --gradient-gold: linear-gradient(135deg, hsl(38 85% 55%), hsl(28 88% 60%));
-    --gradient-hero: linear-gradient(135deg, hsl(222 47% 13%), hsl(218 37% 24%));
-    
-    /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(222 35% 14% / 0.06);
-    --shadow-md: 0 8px 18px -10px hsl(222 35% 14% / 0.26), 0 2px 5px -3px hsl(222 35% 14% / 0.1);
-    --shadow-lg: 0 18px 36px -18px hsl(222 35% 14% / 0.3), 0 6px 10px -6px hsl(222 35% 14% / 0.1);
-    --shadow-xl: 0 26px 48px -22px hsl(222 35% 14% / 0.35);
-    --shadow-gold: 0 10px 24px -10px hsl(34 82% 48% / 0.48);
+    --shadow-sm: 0 1px 2px 0 hsl(24 30% 20% / 0.05);
+    --shadow-md: 0 1px 2px 0 hsl(24 30% 20% / 0.04), 0 6px 16px -8px hsl(24 30% 20% / 0.12);
+    --shadow-lg: 0 2px 4px 0 hsl(24 30% 20% / 0.04), 0 14px 32px -14px hsl(24 30% 20% / 0.18);
+    --shadow-xl: 0 4px 8px 0 hsl(24 30% 20% / 0.05), 0 24px 48px -20px hsl(24 30% 20% / 0.22);
+    --shadow-gold: 0 6px 16px -8px hsl(30 92% 47% / 0.45);
   }
-
   .dark {
     --primary: 38 85% 55%;
     --primary-foreground: 28 70% 16%;
@@ -216,7 +206,7 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -256,7 +246,12 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 0.5s ease-out forwards;
+  animation: fade-in 0.22s ease-out both;
+}
+
+/* One gentle entrance for the whole content area when the page changes. */
+.page-enter {
+  animation: fade-in 0.22s ease-out both;
 }
 
 .animate-slide-in-left {

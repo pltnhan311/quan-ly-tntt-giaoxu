@@ -2,16 +2,18 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// Design system: white card, thin border, soft shadow, rounded-xl, 24px padding.
 const cardVariants = cva(
-  "rounded-2xl border bg-card text-card-foreground transition-all duration-200",
+  "rounded-xl border bg-card text-card-foreground transition-shadow duration-150",
   {
     variants: {
       variant: {
-        default: "shadow-custom-sm hover:shadow-custom-md",
+        default: "shadow-custom-sm",
         elevated: "shadow-custom-md",
         flat: "shadow-none",
-        interactive: "shadow-custom-sm hover:shadow-custom-lg hover:-translate-y-0.5 cursor-pointer",
-        gold: "shadow-gold border-accent/30 bg-gradient-to-br from-card via-card to-secondary/45",
+        interactive: "shadow-custom-md hover:shadow-custom-lg cursor-pointer",
+        // Legacy name: looks like elevated.
+        gold: "shadow-custom-md",
       },
     },
     defaultVariants: {
@@ -37,14 +39,14 @@ Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col space-y-1.5 p-6 md:p-7", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col space-y-1 p-6", className)} {...props} />
   ),
 );
 CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("font-heading text-lg font-semibold leading-tight tracking-tight", className)} {...props} />
+    <h3 ref={ref} className={cn("font-heading text-base font-semibold leading-tight", className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";

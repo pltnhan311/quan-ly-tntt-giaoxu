@@ -3,22 +3,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+// Design system: soft pill (light background, text of the same color). Color only marks a status.
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 font-body",
+  "inline-flex items-center gap-1 rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 font-body",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground",
-        success: "border-transparent bg-success/10 text-success border-success/20",
-        warning: "border-transparent bg-warning/10 text-warning-foreground border-warning/20",
-        gold: "border-accent/25 bg-accent/15 text-secondary-foreground hover:bg-accent/25",
-        present: "border-transparent bg-success/10 text-success",
-        absent: "border-transparent bg-destructive/10 text-destructive",
-        late: "border-transparent bg-warning/10 text-warning-foreground",
-        excused: "border-transparent bg-muted text-muted-foreground",
+        default: "bg-secondary text-secondary-foreground",
+        brand: "bg-secondary text-secondary-foreground",
+        secondary: "bg-muted text-muted-foreground",
+        neutral: "bg-muted text-muted-foreground",
+        outline: "border-border text-foreground",
+        destructive: "bg-destructive/10 text-destructive",
+        danger: "bg-destructive/10 text-destructive",
+        success: "bg-success/10 text-success",
+        warning: "bg-warning/15 text-warning-foreground",
+        info: "bg-info/10 text-info",
+        // Legacy names
+        gold: "bg-secondary text-secondary-foreground",
+        present: "bg-success/10 text-success",
+        absent: "bg-destructive/10 text-destructive",
+        late: "bg-warning/15 text-warning-foreground",
+        excused: "bg-muted text-muted-foreground",
       },
     },
     defaultVariants: {
