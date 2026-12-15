@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -201,16 +202,16 @@ export default function Catechists() {
 
   return (
     <MainLayout 
-      title="Quản lý Giáo lý viên" 
+      title="Giáo lý viên" 
       subtitle="Danh sách và thông tin GLV"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Stats */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10">
-                <GraduationCap className="h-6 w-6 text-accent" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <GraduationCap className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Tổng GLV</p>
@@ -220,8 +221,8 @@ export default function Catechists() {
           </Card>
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
-                <GraduationCap className="h-6 w-6 text-success" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                <GraduationCap className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Đang phụ trách lớp</p>
@@ -231,8 +232,8 @@ export default function Catechists() {
           </Card>
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                <GraduationCap className="h-6 w-6 text-primary" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <GraduationCap className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Chưa phân lớp</p>
@@ -260,17 +261,17 @@ export default function Catechists() {
               
               {userRole === 'admin' && (
                 <div className="flex flex-wrap gap-2 xl:justify-end">
-                  <Button variant="outline" className="h-11" onClick={handleExportCatechists} disabled={filteredCatechists.length === 0 || showInactive}>
+                  <Button variant="outline"  onClick={handleExportCatechists} disabled={filteredCatechists.length === 0 || showInactive}>
                     <Download className="mr-2 h-4 w-4" />
                     Xuất CSV
                   </Button>
-                  <Button variant="outline" className="h-11" onClick={() => setIsImportDialogOpen(true)}>
+                  <Button variant="outline"  onClick={() => setIsImportDialogOpen(true)}>
                     <Upload className="mr-2 h-4 w-4" />
                     Import từ CSV
                   </Button>
                   <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
-                      <Button variant="gold" className="h-11" onClick={() => setIsDialogOpen(true)}>
+                      <Button  onClick={() => setIsDialogOpen(true)}>
                         <Plus className="mr-2 h-4 w-4" />
                         Thêm GLV
                       </Button>
@@ -376,9 +377,7 @@ export default function Catechists() {
         <Card variant="elevated">
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
+              <div className="p-6"><ListSkeleton /></div>
             ) : filteredCatechists.length > 0 ? (
               <div className="overflow-x-auto">
               <Table>
@@ -481,8 +480,8 @@ export default function Catechists() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
-                <Database className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground mb-2">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
+                <p className="font-medium text-foreground">
                   {showInactive ? 'Chưa có giáo lý viên nào đã nghỉ' : 'Chưa có giáo lý viên nào'}
                 </p>
                 {!showInactive && (
@@ -599,14 +598,14 @@ export default function Catechists() {
                 </DialogHeader>
                 <div className="space-y-6 py-4">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-2xl font-bold text-accent">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground">
                       {selectedCatechist.name.charAt(0)}
                     </div>
                     <div>
                       <h3 className="text-xl font-semibold">
                         {selectedCatechist.baptism_name} {selectedCatechist.name}
                       </h3>
-                      <Badge variant="gold">{STAFF_ROLE_LABELS[roles?.get(selectedCatechist.user_id) ?? 'glv']}</Badge>
+                      <Badge variant="brand">{STAFF_ROLE_LABELS[roles?.get(selectedCatechist.user_id) ?? 'glv']}</Badge>
                     </div>
                   </div>
 

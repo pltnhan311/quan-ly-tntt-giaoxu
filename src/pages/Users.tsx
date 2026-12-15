@@ -41,9 +41,9 @@ const roleLabels: Record<AppRole, string> = {
   glv: "Giáo lý viên",
 };
 
-const roleBadgeVariants: Record<AppRole, "default" | "secondary" | "outline" | "destructive"> = {
+const roleBadgeVariants: Record<AppRole, "default" | "secondary" | "outline" | "destructive" | "info"> = {
   admin: "default",
-  truong_nganh: "destructive",
+  truong_nganh: "info",
   glv: "secondary",
 };
 
@@ -99,8 +99,8 @@ export default function Users() {
   }, [searchable, selectedRoleFilter, searchQuery]);
 
   return (
-    <MainLayout title="Quản lý người dùng">
-      <div className="space-y-8">
+    <MainLayout title="Người dùng" subtitle="Vai trò của các tài khoản trong hệ thống">
+      <div className="space-y-6">
         <Card>
           <CardHeader>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -117,12 +117,12 @@ export default function Users() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm theo tên, email, SĐT..."
-                    className="h-11 pl-9"
+                    className="pl-9"
                     aria-label="Tìm người dùng"
                   />
                 </div>
                 <Select value={selectedRoleFilter} onValueChange={setSelectedRoleFilter}>
-                  <SelectTrigger className="h-11 w-full sm:w-[200px]" aria-label="Lọc theo vai trò">
+                  <SelectTrigger className="w-full sm:w-[200px]" aria-label="Lọc theo vai trò">
                     <SelectValue placeholder="Lọc theo vai trò" />
                   </SelectTrigger>
                   <SelectContent>
