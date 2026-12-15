@@ -116,7 +116,7 @@ export default function ClassDetail() {
       title={classInfo.name} 
       subtitle={`Niên khóa ${classInfo.academic_years?.name || ''}`}
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Back button */}
         <Button variant="ghost" className="h-10" onClick={() => navigate('/classes')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -127,19 +127,19 @@ export default function ClassDetail() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                <Users className="h-6 w-6 text-primary" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <Users className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Học viên</p>
+                <p className="text-sm text-muted-foreground">Đoàn viên</p>
                 <p className="text-2xl font-bold">{classStudents.length}</p>
               </div>
             </CardContent>
           </Card>
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10">
-                <UserCheck className="h-6 w-6 text-accent" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <UserCheck className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">GLV phụ trách</p>
@@ -149,8 +149,8 @@ export default function ClassDetail() {
           </Card>
           <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
-                <Clock className="h-6 w-6 text-success" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                <Clock className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Lịch học</p>
@@ -158,10 +158,10 @@ export default function ClassDetail() {
               </div>
             </CardContent>
           </Card>
-          <Card variant="gold">
+          <Card variant="elevated">
             <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
-                <TrendingUp className="h-6 w-6 text-success" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                <TrendingUp className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Chuyên cần TB</p>
@@ -213,7 +213,7 @@ export default function ClassDetail() {
                 </div>
               ) : (
                 <p className="text-center text-muted-foreground py-8">
-                  Chưa có học viên trong lớp này
+                  Chưa có đoàn viên trong chi đoàn này
                 </p>
               )}
             </CardContent>
@@ -227,7 +227,7 @@ export default function ClassDetail() {
                 {userRole === 'admin' && (
                   <Dialog open={isAssignOpen} onOpenChange={setIsAssignOpen}>
                     <DialogTrigger asChild>
-                      <Button variant="gold" size="sm" className="h-10">
+                      <Button size="sm" className="h-10">
                         <Plus className="mr-2 h-4 w-4" />
                         Gán GLV
                       </Button>
@@ -275,7 +275,7 @@ export default function ClassDetail() {
                       className="flex items-center justify-between rounded-lg border p-3"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 font-medium text-accent">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary font-semibold text-secondary-foreground">
                           {cat.name.charAt(0)}
                         </div>
                         <div>
@@ -309,19 +309,19 @@ export default function ClassDetail() {
         <Card variant="flat" className="border-border/80">
           <CardContent className="pt-6">
             <div className="flex flex-wrap gap-3">
-              <Button variant="outline" className="h-11" asChild>
+              <Button variant="outline"  asChild>
                 <Link to={`/attendance?classId=${id}`}>
                   <Calendar className="mr-2 h-4 w-4" />
                   Điểm danh
                 </Link>
               </Button>
-              <Button variant="outline" className="h-11" asChild>
+              <Button variant="outline"  asChild>
                 <Link to={`/scores?classId=${id}`}>
                   <TrendingUp className="mr-2 h-4 w-4" />
                   Xem điểm
                 </Link>
               </Button>
-              <Button variant="outline" className="h-11" asChild>
+              <Button variant="outline"  asChild>
                 <Link to={`/materials?classId=${id}`}>
                   Tài liệu
                 </Link>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -218,15 +219,15 @@ export default function Classes() {
 
   return (
     <MainLayout 
-      title="Quản lý Chi đoàn" 
+      title="Chi đoàn" 
       subtitle="Tạo và quản lý các chi đoàn trong từng ngành"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <Select value={selectedYearFilter} onValueChange={(v) => { setYearChoice(v); setSelectedBranchFilter('all'); }}>
-              <SelectTrigger className="h-11 w-full sm:w-[160px]">
+              <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Tất cả niên khóa" />
               </SelectTrigger>
               <SelectContent>
@@ -239,7 +240,7 @@ export default function Classes() {
               </SelectContent>
             </Select>
             <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter} disabled={selectedYearFilter === 'all'}>
-              <SelectTrigger className="h-11 w-full sm:w-[160px]">
+              <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Tất cả ngành" />
               </SelectTrigger>
               <SelectContent>
@@ -256,7 +257,7 @@ export default function Classes() {
           {userRole === 'admin' && (
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button variant="gold" className="h-11" disabled={!academicYears || academicYears.length === 0}>
+                <Button  disabled={!academicYears || academicYears.length === 0}>
                   <Plus className="mr-2 h-4 w-4" />
                   Tạo lớp mới
                 </Button>
@@ -571,9 +572,7 @@ export default function Classes() {
 
         {/* Classes Grid */}
         {isLoading || activeYearLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-6"><ListSkeleton /></div>
         ) : filteredClasses.length > 0 ? (
           <div className={userRole === 'admin' ? "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" : "grid grid-cols-1 gap-5 md:grid-cols-2"}>
             {filteredClasses.map((cls, index) => {
@@ -584,7 +583,7 @@ export default function Classes() {
                   <Card 
                     key={cls.id} 
                     variant="interactive"
-                    className="animate-fade-in flex cursor-pointer flex-col justify-between overflow-hidden"
+                    className="flex cursor-pointer flex-col justify-between overflow-hidden"
                     style={{ animationDelay: `${index * 100}ms` }}
                     onClick={() => navigate(`/classes/${cls.id}`)}
                   >
@@ -595,7 +594,7 @@ export default function Classes() {
                             {cls.name}
                           </h3>
                           <div className="flex flex-wrap gap-1">
-                            <Badge variant="gold" className="text-[10px] py-0 px-1.5 h-4">
+                            <Badge variant="brand" className="text-[10px] py-0 px-1.5 h-4">
                               {cls.academic_years?.name || 'N/A'}
                             </Badge>
                             {cls.branches && (
@@ -661,7 +660,7 @@ export default function Classes() {
                 <Card 
                   key={cls.id} 
                   variant="interactive"
-                  className="animate-fade-in cursor-pointer"
+                  className="cursor-pointer"
                   style={{ animationDelay: `${index * 100}ms` }}
                   onClick={() => navigate(`/classes/${cls.id}`)}
                 >
@@ -670,7 +669,7 @@ export default function Classes() {
                       <div>
                         <CardTitle className="flex items-center gap-2 flex-wrap">
                           {cls.name}
-                          <Badge variant="gold">{cls.academic_years?.name || 'N/A'}</Badge>
+                          <Badge variant="brand">{cls.academic_years?.name || 'N/A'}</Badge>
                           {cls.branches && (
                             <Badge variant="secondary" className="text-xs">
                               <GitBranch className="mr-1 h-3 w-3" />
@@ -686,8 +685,8 @@ export default function Classes() {
                     <div className="space-y-4">
                       <div>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                            <Users className="h-5 w-5 text-primary" />
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                            <Users className="h-5 w-5" />
                           </div>
                           <div>
                             <p className="text-lg font-bold text-foreground">{cls.students?.[0]?.count || 0}</p>
@@ -720,17 +719,17 @@ export default function Classes() {
             })}
           </div>
         ) : (
-          <Card variant="flat" className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Database className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Chưa có lớp học nào</h3>
-              <p className="text-muted-foreground text-center mb-4">
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Chưa có lớp học nào</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
                 {!academicYears || academicYears.length === 0 
                   ? 'Hãy tạo niên khóa trước khi tạo lớp học'
                   : 'Bắt đầu bằng việc tạo lớp học đầu tiên'}
               </p>
               {academicYears && academicYears.length > 0 && (
-                <Button variant="gold" onClick={() => setIsDialogOpen(true)}>
+                <Button onClick={() => setIsDialogOpen(true)}>
                   <Plus className="mr-2 h-4 w-4" />
                   Tạo lớp đầu tiên
                 </Button>
