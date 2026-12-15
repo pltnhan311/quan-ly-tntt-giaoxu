@@ -65,8 +65,8 @@ export default function Install() {
       <div className="w-full max-w-lg space-y-8">
         {/* Header */}
         <div className="space-y-4 text-center">
-          <div className="gradient-gold mx-auto flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg">
-            <GraduationCap className="h-12 w-12 text-primary-foreground" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-primary shadow-custom-md">
+            <GraduationCap className="h-8 w-8 text-primary-foreground" />
           </div>
           <div>
             <h1 className="font-heading text-2xl font-bold text-foreground">Quản Lý Giáo Lý</h1>
@@ -86,7 +86,7 @@ export default function Install() {
                 </div>
               </div>
               <Link to="/dashboard" className="mt-4 block">
-                  <Button className="h-11 w-full">Mở ứng dụng</Button>
+                  <Button className="w-full">Mở ứng dụng</Button>
               </Link>
             </CardContent>
           </Card>
@@ -105,7 +105,7 @@ export default function Install() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleInstall} className="h-12 w-full" size="lg">
+                    <Button onClick={handleInstall} className="w-full" size="lg">
                     <Download className="mr-2 h-5 w-5" />
                     Cài đặt ngay
                   </Button>
