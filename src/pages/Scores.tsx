@@ -21,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 import { useClasses } from '@/hooks/useClasses';
 import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { useStudents } from '@/hooks/useStudents';
@@ -41,6 +42,7 @@ import {
   scoreKey,
   studentAverages,
   termAverage,
+  currentTerm,
 } from '@/lib/scoring';
 import { useAuth } from '@/contexts/AuthContext';
 import { ScoreBadge } from '@/components/scores/ScoreBadge';
@@ -55,7 +57,8 @@ export default function Scores() {
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
   const [selectedClass, setSelectedClass] = useSelectedClass(classes);
-  const [tab, setTab] = useState<Tab>('1');
+  const [tab, setTab] = useState<Tab>(() => String(currentTerm()) as Tab);
+  const [onlyMissing, setOnlyMissing] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   // What the user typed, by score key. Kept as text so "7." can be typed on the way to "7.5".
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -99,6 +102,11 @@ export default function Scores() {
     const tests = Array.from({ length: count }, (_, i) => valueOf(studentId, termNumber, 'test', i + 1));
     return termAverage(tests, valueOf(studentId, termNumber, 'final', 1));
   };
+
+  // A student is missing a score when any test or the final of the shown term is still empty.
+  const isMissing = (studentId: string) =>
+    !!term && (testSeqs.some(seq => valueOf(studentId, term, 'test', seq) === null) || valueOf(studentId, term, 'final', 1) === null);
+  const missingCount = term ? classStudents.filter(student => isMissing(student.id)).length : 0;
 
   const startEditing = () => {
     if (!term || !classStudents.length) return;
@@ -333,6 +341,19 @@ export default function Scores() {
                         : `Học kỳ ${term}: ${testCount} bài kiểm tra và điểm cuối kỳ. ĐTB kỳ = (trung bình các bài kiểm tra + cuối kỳ) / 2.`
                       : 'Điểm trung bình các học kỳ và cả năm'}
                   </CardDescription>
+                  {term && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <label className="flex cursor-pointer items-center gap-2 text-sm">
+                        <Switch checked={onlyMissing} onCheckedChange={setOnlyMissing} />
+                        Chỉ hiện em còn thiếu điểm
+                      </label>
+                      <span className="text-sm text-muted-foreground">
+                        {missingCount === 0
+                          ? `Cả lớp đã đủ điểm học kỳ ${term}`
+                          : `${missingCount} em chưa đủ điểm học kỳ ${term}`}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {term && canManage && !isEditing && (
                   <div className="flex shrink-0 gap-2">
@@ -382,7 +403,7 @@ export default function Scores() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {classStudents.map((student, index) => (
+                      {classStudents.map((student, index) => (!onlyMissing || isMissing(student.id)) && (
                         <TableRow key={student.id}>
                           <TableCell>{index + 1}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
@@ -417,7 +438,7 @@ export default function Scores() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {classStudents.map((student, index) => (
+                      {classStudents.map((student, index) => (!onlyMissing || isMissing(student.id)) && (
                         <TableRow key={student.id}>
                           <TableCell>{index + 1}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
