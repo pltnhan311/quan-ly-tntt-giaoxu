@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { normalizeForSearch } from '@/lib/search';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,7 +40,7 @@ import { useBranches, useMyBranch } from '@/hooks/useBranches';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCatechists } from '@/hooks/useCatechists';
-import { Upload, FileText, Download, Calendar, User, Plus, Loader2, Trash2, X, GitBranch } from 'lucide-react';
+import { Upload, FileText, Download, Calendar, User, Plus, Loader2, Trash2, X, GitBranch, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -85,8 +86,16 @@ export default function Materials() {
     userRole === 'admin' || (!!user && material.uploaded_by === user.id);
 
   const [selectedClass, setSelectedClass] = useState<string>('all');
-  const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>('all');
-  const { data: materials, isLoading: materialsLoading } = useLearningMaterials(selectedClass, selectedBranchFilter);
+  const { data: allMaterials, isLoading: materialsLoading } = useLearningMaterials(selectedClass);
+  // Search by title, description or file name, ignoring accents.
+  const [searchQuery, setSearchQuery] = useState('');
+  const materials = useMemo(() => {
+    const query = normalizeForSearch(searchQuery);
+    if (!query) return allMaterials;
+    return (allMaterials ?? []).filter(material =>
+      normalizeForSearch([material.title, material.description, material.file_name].filter(Boolean).join(' ')).includes(query),
+    );
+  }, [allMaterials, searchQuery]);
   const uploadMutation = useUploadMaterial();
   const deleteMutation = useDeleteMaterial();
   
@@ -232,6 +241,17 @@ export default function Materials() {
                 ))}
               </SelectContent>
             </Select>
+            <div className="relative w-full sm:w-[260px]">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input
+                type="search"
+                aria-label="Tìm tài liệu"
+                placeholder="Tìm theo tên tài liệu..."
+                value={searchQuery}
+                onChange={event => setSearchQuery(event.target.value)}
+                className="pl-10"
+              />
+            </div>
             <p className="text-muted-foreground">
               {materials?.length || 0} tài liệu
             </p>
@@ -478,6 +498,14 @@ export default function Materials() {
                 );
               })}
             </ul>
+          </Card>
+        ) : searchQuery.trim() && (allMaterials?.length ?? 0) > 0 ? (
+          <Card variant="elevated">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Search className="h-5 w-5" aria-hidden="true" /></div>
+              <h3 className="font-medium text-foreground">Không tìm thấy tài liệu</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Thử tìm bằng từ khác, hoặc chọn "Tất cả lớp".</p>
+            </CardContent>
           </Card>
         ) : (
           <Card variant="elevated">

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -49,6 +50,8 @@ import { downloadCSV, generateCatechistCSV } from '@/utils/csvUtils';
 export default function Catechists() {
   const { userRole } = useAuth();
   const [showInactive, setShowInactive] = useState(false);
+  // Assignment filter, matching the stat cards. Admin accounts are not catechists, so they are left out of both groups.
+  const [assignFilter, setAssignFilter] = useState<'all' | 'assigned' | 'unassigned'>('all');
   const [catechistToRetire, setCatechistToRetire] = useState<Catechist | null>(null);
   const { data: activeCatechists, isLoading } = useCatechists('active');
   const { data: inactiveCatechists } = useCatechists('inactive');
@@ -90,8 +93,14 @@ export default function Catechists() {
   );
   const filteredCatechists = useMemo(() => {
     const query = normalizeForSearch(searchQuery);
-    return (query ? searchable.filter(item => item.text.includes(query)) : searchable).map(item => item.catechist);
-  }, [searchable, searchQuery]);
+    const matches = (query ? searchable.filter(item => item.text.includes(query)) : searchable).map(item => item.catechist);
+    if (showInactive || assignFilter === 'all') return matches;
+    return matches.filter(catechist => {
+      if (roles?.get(catechist.user_id) === 'admin') return false;
+      const assigned = (catechist.class_catechists?.length ?? 0) > 0;
+      return assignFilter === 'assigned' ? assigned : !assigned;
+    });
+  }, [searchable, searchQuery, showInactive, assignFilter, roles]);
 
   const handleExportCatechists = () => {
     if (filteredCatechists.length === 0) {
@@ -206,43 +215,38 @@ export default function Catechists() {
       subtitle="Danh sách và thông tin GLV"
     >
       <div className="space-y-6">
-        {/* Stats */}
+        {/* Stats: each card also filters the list */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <Card variant="elevated">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                <GraduationCap className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Tổng GLV</p>
-                <p className="text-2xl font-bold">{rolesReady ? totalCount : '-'}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="elevated">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
-                <GraduationCap className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Đang phụ trách lớp</p>
-                <p className="text-2xl font-bold">{rolesReady ? assignedCount : '-'}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="elevated">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                <GraduationCap className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Chưa phân lớp</p>
-                <p className="text-2xl font-bold">{rolesReady ? unassignedCount : '-'}</p>
-              </div>
-            </CardContent>
-          </Card>
+          {([
+            { key: 'all', label: 'Tổng GLV', value: totalCount },
+            { key: 'assigned', label: 'Đang phụ trách lớp', value: assignedCount },
+            { key: 'unassigned', label: 'Chưa phân lớp', value: unassignedCount },
+          ] as const).map(card => {
+            const active = !showInactive && assignFilter === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => { setShowInactive(false); setAssignFilter(card.key); }}
+                aria-pressed={active}
+                className={cn(
+                  'rounded-xl border bg-card text-left shadow-custom-md transition-[box-shadow,border-color] duration-150 hover:shadow-custom-lg',
+                  active && 'border-primary/60',
+                )}
+              >
+                <div className="flex items-center gap-4 p-5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{card.label}</p>
+                    <p className="text-2xl font-bold">{rolesReady ? card.value : '-'}</p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
-
         {/* Filters */}
         <Card variant="flat" className="border-border/80 bg-card/80">
           <CardContent className="pt-6">
@@ -258,6 +262,18 @@ export default function Catechists() {
                   className="pl-10"
                 />
               </div>
+              {!showInactive && (
+                <Select value={assignFilter} onValueChange={value => setAssignFilter(value as typeof assignFilter)}>
+                  <SelectTrigger className="w-full xl:w-[200px]" aria-label="Lọc theo phân lớp">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tất cả</SelectItem>
+                    <SelectItem value="assigned">Đang phụ trách lớp</SelectItem>
+                    <SelectItem value="unassigned">Chưa phân lớp</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
               
               {userRole === 'admin' && (
                 <div className="flex flex-wrap gap-2 xl:justify-end">
