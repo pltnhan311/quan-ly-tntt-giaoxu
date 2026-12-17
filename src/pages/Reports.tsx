@@ -22,6 +22,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useClasses } from '@/hooks/useClasses';
+import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { useStudents } from '@/hooks/useStudents';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,7 +40,7 @@ import {
 
 export default function Reports() {
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const [selectedClass, setSelectedClass] = useState<string>('');
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes);
   // Only the chosen class is loaded, not every student of the parish.
   const { data: students, isLoading: studentsLoading } = useStudents(selectedClass || undefined, 'active', !!selectedClass);
   const classStudents = useMemo(() => students ?? [], [students]);

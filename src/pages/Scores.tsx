@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useClasses } from '@/hooks/useClasses';
+import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { useStudents } from '@/hooks/useStudents';
 import { useMyProfile } from '@/hooks/useMyProfile';
 import {
@@ -53,7 +54,7 @@ export default function Scores() {
   const { user, userRole } = useAuth();
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const [selectedClass, setSelectedClass] = useState('');
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes);
   const [tab, setTab] = useState<Tab>('1');
   const [isEditing, setIsEditing] = useState(false);
   // What the user typed, by score key. Kept as text so "7." can be typed on the way to "7.5".

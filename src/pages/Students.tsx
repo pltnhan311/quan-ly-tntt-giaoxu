@@ -56,6 +56,7 @@ import { cn } from '@/lib/utils';
 import { normalizeForSearch } from '@/lib/search';
 import { supabase } from '@/integrations/supabase/client';
 import { useClasses } from '@/hooks/useClasses';
+import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { useMyProfile } from '@/hooks/useMyProfile';
 import { useAuth } from '@/contexts/AuthContext';
 import { Plus, Search, Eye, Pencil, User, Users, Phone, MapPin, Calendar, Loader2, Upload, Download, MoreHorizontal, History, UserMinus, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -101,7 +102,12 @@ export default function Students() {
   const [searchParams, setSearchParams] = useSearchParams();
   const classParam = searchParams.get('classId') || '';
 
-  const [selectedClass, setSelectedClass] = useState<string>(classParam);
+  const { user, userRole } = useAuth();
+  const { data: classes } = useClasses();
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes, {
+    initial: classParam,
+    allowAll: userRole === 'admin' || userRole === 'truong_nganh',
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -114,7 +120,6 @@ export default function Students() {
   const [studentToRetire, setStudentToRetire] = useState<Student | null>(null);
   const [page, setPage] = useState(1);
 
-  const { user, userRole } = useAuth();
   const queryClient = useQueryClient();
   const isAllClasses = selectedClass === 'all';
   // Nothing is loaded until a class (or all classes) is chosen.
@@ -123,7 +128,6 @@ export default function Students() {
     showInactive ? 'inactive' : 'active',
     !!selectedClass
   );
-  const { data: classes } = useClasses();
   const { data: myProfile } = useMyProfile(user?.id);
   const {
     data: enrollmentHistory,

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useSelectedClass } from '@/hooks/useSelectedClass';
+import { SundayPicker } from '@/components/attendance/SundayPicker';
+import { latestSunday, toISODate } from '@/lib/sundays';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -54,34 +57,6 @@ interface SundayRecord {
   massAttended: boolean;
 }
 
-function getClosestSunday(date: Date): Date {
-  const result = new Date(date);
-  const day = result.getDay();
-  if (day !== 0) {
-    result.setDate(result.getDate() - day);
-  }
-  return result;
-}
-
-function getSundaysInMonth(year: number, month: number): Date[] {
-  const sundays: Date[] = [];
-  const date = new Date(year, month, 1);
-  while (date.getDay() !== 0) {
-    date.setDate(date.getDate() + 1);
-  }
-  while (date.getMonth() === month) {
-    sundays.push(new Date(date));
-    date.setDate(date.getDate() + 7);
-  }
-  return sundays;
-}
-
-function formatDateToYYYYMMDD(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 // A count with its label, in the same style as the stat cards on the other pages: a tinted icon tile
 // carries the status colour, the number itself stays neutral (and fades when it is zero).
@@ -137,13 +112,8 @@ export default function Attendance() {
   const queryClient = useQueryClient();
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const [selectedClass, setSelectedClass] = useState<string>('');
-
-  const defaultSunday = getClosestSunday(new Date());
-  const currentYear = defaultSunday.getFullYear();
-  const [selectedMonth, setSelectedMonth] = useState<number>(defaultSunday.getMonth());
-  const [selectedYear, setSelectedYear] = useState<number>(defaultSunday.getFullYear());
-  const [selectedDate, setSelectedDate] = useState<string>(formatDateToYYYYMMDD(defaultSunday));
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes);
+  const [selectedDate, setSelectedDate] = useState<string>(() => toISODate(latestSunday()));
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -163,30 +133,6 @@ export default function Attendance() {
   // Edits belong to one class and one date. Leave edit mode when either changes,
   // otherwise the edited rows would be saved onto the newly selected date.
   const resetEditing = () => setIsEditing(false);
-
-  const years = [currentYear - 1, currentYear, currentYear + 1];
-  const months = Array.from({ length: 12 }, (_, value) => ({ value, label: `Tháng ${value + 1}` }));
-  const sundays = getSundaysInMonth(selectedYear, selectedMonth);
-
-  const handleMonthChange = (monthVal: string) => {
-    const month = parseInt(monthVal);
-    resetEditing();
-    setSelectedMonth(month);
-    const newSundays = getSundaysInMonth(selectedYear, month);
-    if (newSundays.length > 0) {
-      setSelectedDate(formatDateToYYYYMMDD(newSundays[0]));
-    }
-  };
-
-  const handleYearChange = (yearVal: string) => {
-    const year = parseInt(yearVal);
-    resetEditing();
-    setSelectedYear(year);
-    const newSundays = getSundaysInMonth(year, selectedMonth);
-    if (newSundays.length > 0) {
-      setSelectedDate(formatDateToYYYYMMDD(newSundays[0]));
-    }
-  };
 
   const handleClassChange = (classId: string) => {
     resetEditing();
@@ -230,6 +176,19 @@ export default function Attendance() {
     enabled: !!selectedDate && classStudents.length > 0,
   });
 
+  // Sundays this class already has attendance for, marked in the date picker.
+  const { data: recordedDates } = useQuery({
+    queryKey: ['attendance-dates', selectedClass],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('attendance_records')
+        .select('date')
+        .eq('class_id', selectedClass);
+      if (error) throw error;
+      return new Set((data || []).map(row => row.date));
+    },
+    enabled: !!selectedClass,
+  });
   const hasSaved = (savedAttendance?.length ?? 0) > 0 || (savedMass?.length ?? 0) > 0;
   const savedLoading = savedAttendanceLoading || savedMassLoading;
 
@@ -285,6 +244,8 @@ export default function Attendance() {
         queryClient.invalidateQueries({ queryKey: ['saved-mass-attendance'] }),
         queryClient.invalidateQueries({ queryKey: ['attendance-records'] }),
         queryClient.invalidateQueries({ queryKey: ['mass-attendance'] }),
+        queryClient.invalidateQueries({ queryKey: ['attendance-dates'] }),
+        queryClient.invalidateQueries({ queryKey: ['latest-attendance-summary'] }),
       ]);
     } catch (error) {
       console.error('Error saving attendance:', error);
@@ -350,56 +311,11 @@ export default function Attendance() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="max-w-[100px] flex-1 space-y-2">
-                  <label htmlFor="attendance-year" className="text-sm font-medium">Năm</label>
-                  <Select value={String(selectedYear)} onValueChange={handleYearChange}>
-                    <SelectTrigger id="attendance-year" >
-                      <SelectValue placeholder="Năm" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {years.map(y => (
-                        <SelectItem key={y} value={String(y)}>
-                          {y}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-2">
+                  <span className="text-sm font-medium">Chủ nhật</span>
+                  <SundayPicker value={selectedDate} onChange={handleDateChange} recordedDates={recordedDates} />
                 </div>
-                <div className="max-w-[130px] flex-1 space-y-2">
-                  <label htmlFor="attendance-month" className="text-sm font-medium">Tháng</label>
-                  <Select value={String(selectedMonth)} onValueChange={handleMonthChange}>
-                    <SelectTrigger id="attendance-month" >
-                      <SelectValue placeholder="Tháng" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {months.map(m => (
-                        <SelectItem key={m.value} value={String(m.value)}>
-                          {m.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="max-w-[150px] flex-1 space-y-2">
-                  <label htmlFor="attendance-date" className="text-sm font-medium">Ngày (Chủ nhật)</label>
-                  <Select value={selectedDate} onValueChange={handleDateChange}>
-                    <SelectTrigger id="attendance-date" >
-                      <SelectValue placeholder="Chọn ngày" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sundays.map(sunday => {
-                        const dateStr = formatDateToYYYYMMDD(sunday);
-                        return (
-                          <SelectItem key={dateStr} value={dateStr}>
-                            {format(sunday, 'dd/MM/yyyy')}
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <Button variant="outline"  onClick={() => setIsExportDialogOpen(true)}>
+              </div>              <Button variant="outline"  onClick={() => setIsExportDialogOpen(true)}>
                 <Download className="mr-2 h-4 w-4" />
                 Xuất báo cáo
               </Button>
