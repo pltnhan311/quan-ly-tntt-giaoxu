@@ -594,13 +594,16 @@ export default function Classes() {
                           <h3 className="font-heading text-base font-semibold leading-snug text-foreground">
                             {cls.name}
                           </h3>
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             {cls.branches && (
                               <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium', branchColor(cls.branches.name))}>
                                 {cls.branches.name}
                               </span>
                             )}
-                            <Badge variant="neutral">{cls.academic_years?.name || 'N/A'}</Badge>
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span className="font-semibold text-foreground">{cls.students?.[0]?.count || 0}</span> đoàn viên
+                            </span>
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
@@ -620,14 +623,6 @@ export default function Classes() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 border-t pt-4">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                          <Users className="h-4 w-4" />
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          <span className="text-lg font-semibold text-foreground">{cls.students?.[0]?.count || 0}</span> đoàn viên
-                        </p>
-                      </div>
 
                       <div className="space-y-1.5 border-t pt-4">
                         <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -637,7 +632,7 @@ export default function Classes() {
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {cls.class_catechists.map(cc => (
-                              <Badge key={cc.id} variant="brand">{cc.catechists?.name}</Badge>
+                              <Badge key={cc.id} variant="outline" className="bg-card font-normal">{cc.catechists?.name}</Badge>
                             ))}
                           </div>
                         ) : (
@@ -666,7 +661,6 @@ export default function Classes() {
                               {cls.branches.name}
                             </span>
                           )}
-                          <Badge variant="neutral">{cls.academic_years?.name || 'N/A'}</Badge>
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -694,7 +688,7 @@ export default function Classes() {
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {cls.class_catechists.map(cc => (
-                              <Badge key={cc.id} variant="brand">{cc.catechists?.name}</Badge>
+                              <Badge key={cc.id} variant="outline" className="bg-card font-normal">{cc.catechists?.name}</Badge>
                             ))}
                           </div>
                         ) : (

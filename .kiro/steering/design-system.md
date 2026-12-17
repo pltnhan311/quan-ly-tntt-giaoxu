@@ -37,7 +37,7 @@
 - Không lặp lại thông tin đã có trong bộ lọc (ví dụ tên chi đoàn đang chọn).
 - Công thức, giải thích dài: một dòng ``text-xs text-muted-foreground`` dưới bảng.
 - Khoảng cách: 4–8px giữa các dòng chữ liên quan, 16px giữa các nhóm trong khối, 24px giữa các khối.
-- Danh sách tên GLV phụ trách: mỗi người một badge `brand` (cam nhạt, cỡ 12px, tên đầy đủ). Nhãn đi kèm một dòng (vai trò, đã nghỉ) đặt ở dòng dưới tên để các hàng bảng đều nhau.
+- Danh sách tên GLV phụ trách: mỗi người một badge `outline` nền trắng, chữ thường, tên đầy đủ. Mỗi thẻ chỉ một badge có màu (ngành); không lặp thông tin đã có trong bộ lọc (niên khóa). Nhãn đi kèm một dòng (vai trò, đã nghỉ) đặt ở dòng dưới tên để các hàng bảng đều nhau.
 ## Kích thước và chữ
 
 - Nút, ô nhập, ô chọn cao 40px (mặc định). Không thêm `h-11`/`h-12`. Mỗi khu vực một nút chính; còn lại `outline`, `secondary`, `ghost`.
