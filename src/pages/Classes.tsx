@@ -635,9 +635,11 @@ export default function Classes() {
                           Giáo lý viên phụ trách
                         </p>
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
-                          <p className="text-sm leading-relaxed text-foreground">
-                            {cls.class_catechists.map(cc => cc.catechists?.name).filter(Boolean).join(', ')}
-                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {cls.class_catechists.map(cc => (
+                              <Badge key={cc.id} variant="brand">{cc.catechists?.name}</Badge>
+                            ))}
+                          </div>
                         ) : (
                           <p className="text-sm text-muted-foreground">Chưa gán giáo lý viên</p>
                         )}
@@ -690,9 +692,11 @@ export default function Classes() {
                           <span className="text-sm text-muted-foreground">Giáo lý viên phụ trách</span>
                         </div>
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
-                          <p className="text-sm leading-relaxed text-foreground">
-                            {cls.class_catechists.map(cc => cc.catechists?.name).filter(Boolean).join(', ')}
-                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {cls.class_catechists.map(cc => (
+                              <Badge key={cc.id} variant="brand">{cc.catechists?.name}</Badge>
+                            ))}
+                          </div>
                         ) : (
                           <p className="text-sm text-muted-foreground">Chưa gán giáo lý viên</p>
                         )}
