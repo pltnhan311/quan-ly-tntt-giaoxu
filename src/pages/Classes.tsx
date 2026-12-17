@@ -632,7 +632,7 @@ export default function Classes() {
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {cls.class_catechists.map(cc => (
-                              <Badge key={cc.id} variant="outline" className="bg-card font-normal">{cc.catechists?.name}</Badge>
+                              <Badge key={cc.id} variant="neutral" className="text-foreground">{cc.catechists?.name}</Badge>
                             ))}
                           </div>
                         ) : (
@@ -688,7 +688,7 @@ export default function Classes() {
                         {cls.class_catechists && cls.class_catechists.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {cls.class_catechists.map(cc => (
-                              <Badge key={cc.id} variant="outline" className="bg-card font-normal">{cc.catechists?.name}</Badge>
+                              <Badge key={cc.id} variant="neutral" className="text-foreground">{cc.catechists?.name}</Badge>
                             ))}
                           </div>
                         ) : (
