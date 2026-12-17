@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 import {
   Table,
   TableBody,
@@ -88,9 +89,31 @@ export default function Reports() {
   const { data: scores } = useClassScores(selectedClass || undefined);
   const scoreIndex = useMemo(() => buildScoreIndex(scores ?? []), [scores]);
 
+  // Period for the two attendance tabs: the whole year, a term, or one month that has data.
+  // Học kỳ 1 runs August–December, học kỳ 2 January–July (same as the Scores page).
+  const [period, setPeriod] = useState<string>('year');
+  const [onlyLow, setOnlyLow] = useState(false);
+  const monthOptions = useMemo(() => {
+    const months = new Set<string>();
+    for (const row of [...(attendanceRecords || []), ...(massRecords || [])]) months.add(row.date.slice(0, 7));
+    return [...months].sort().reverse();
+  }, [attendanceRecords, massRecords]);
+  const inPeriod = (date: string) => {
+    if (period === 'year') return true;
+    const month = Number(date.slice(5, 7));
+    if (period === 'term1') return month >= 8;
+    if (period === 'term2') return month <= 7;
+    return date.startsWith(period);
+  };
+  const periodAttendance = (attendanceRecords || []).filter(r => inPeriod(r.date));
+  const periodMass = (massRecords || []).filter(r => inPeriod(r.date));
+  // "Dưới 50%" uses the same red threshold as everywhere else; lowest first.
+  const lowFirst = <T extends { attendanceRate: number; total: number }>(rows: T[]) =>
+    onlyLow ? rows.filter(r => r.total > 0 && rateLevel(r.attendanceRate) === 'low').sort((a, b) => a.attendanceRate - b.attendanceRate) : rows;
+
   // Calculate attendance report
   const attendanceReport = classStudents.map(student => {
-    const studentRecords = (attendanceRecords || []).filter(r => r.student_id === student.id);
+    const studentRecords = periodAttendance.filter(r => r.student_id === student.id);
     const totalSessions = studentRecords.length;
     const presentCount = studentRecords.filter(r => r.status === 'present' || r.status === 'late').length;
     const absentCount = studentRecords.filter(r => r.status === 'absent').length;
@@ -103,13 +126,14 @@ export default function Reports() {
       presentCount,
       absentCount,
       excusedCount,
+      total: totalSessions,
       attendanceRate: totalSessions > 0 ? Math.round((presentCount / totalSessions) * 100) : 0
     };
   });
 
   // Calculate mass attendance report
   const massAttendanceReport = classStudents.map(student => {
-    const studentMass = (massRecords || []).filter(r => r.student_id === student.id);
+    const studentMass = periodMass.filter(r => r.student_id === student.id);
     const totalMasses = studentMass.length;
     const attendedCount = studentMass.filter(r => r.attended).length;
     
@@ -119,6 +143,7 @@ export default function Reports() {
       totalMasses,
       attendedCount,
       missedCount: totalMasses - attendedCount,
+      total: totalMasses,
       attendanceRate: totalMasses > 0 ? Math.round((attendedCount / totalMasses) * 100) : 0
     };
   });
@@ -176,6 +201,32 @@ export default function Reports() {
                   </SelectContent>
                 </Select>
               </div>
+              {selectedClass && (
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="reports-period" className="text-sm font-medium text-foreground">Thời gian (chuyên cần, dự lễ)</label>
+                    <Select value={period} onValueChange={setPeriod}>
+                      <SelectTrigger id="reports-period" className="w-full sm:w-[220px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="year">Cả năm</SelectItem>
+                        <SelectItem value="term1">Học kỳ 1 (tháng 8 – 12)</SelectItem>
+                        <SelectItem value="term2">Học kỳ 2 (tháng 1 – 7)</SelectItem>
+                        {monthOptions.map(month => (
+                          <SelectItem key={month} value={month}>
+                            Tháng {Number(month.slice(5))}/{month.slice(0, 4)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <label className="flex h-10 cursor-pointer items-center gap-2 text-sm">
+                    <Switch checked={onlyLow} onCheckedChange={setOnlyLow} />
+                    Chỉ hiện em dưới 50%
+                  </label>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -264,7 +315,7 @@ export default function Reports() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {attendanceReport.map((row, index) => (
+                          {lowFirst(attendanceReport).map((row, index) => (
                             <TableRow key={row.studentId}>
                               <TableCell>{index + 1}</TableCell>
                               <TableCell className="font-medium">{row.name}</TableCell>
@@ -279,6 +330,9 @@ export default function Reports() {
                           ))}
                         </TableBody>
                         </Table>
+                        {onlyLow && lowFirst(attendanceReport).length === 0 && (
+                          <p className="py-6 text-center text-sm text-muted-foreground">Không có em nào dưới 50% trong khoảng thời gian này.</p>
+                        )}
                       </div>
                     ) : (
                       <p className="text-center text-muted-foreground py-8">Chưa có dữ liệu điểm danh</p>
@@ -314,7 +368,7 @@ export default function Reports() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {massAttendanceReport.map((row, index) => (
+                          {lowFirst(massAttendanceReport).map((row, index) => (
                             <TableRow key={row.studentId}>
                               <TableCell>{index + 1}</TableCell>
                               <TableCell className="font-medium">{row.name}</TableCell>
@@ -328,6 +382,9 @@ export default function Reports() {
                           ))}
                         </TableBody>
                         </Table>
+                        {onlyLow && lowFirst(massAttendanceReport).length === 0 && (
+                          <p className="py-6 text-center text-sm text-muted-foreground">Không có em nào dưới 50% trong khoảng thời gian này.</p>
+                        )}
                       </div>
                     ) : (
                       <p className="text-center text-muted-foreground py-8">Chưa có dữ liệu điểm danh lễ</p>
