@@ -107,6 +107,8 @@ export default function Students() {
   const [selectedClass, setSelectedClass] = useSelectedClass(classes, {
     initial: classParam,
     allowAll: userRole === 'admin' || userRole === 'truong_nganh',
+    // Admin and Trưởng Ngành land on every class they can see (the database limits a Trưởng Ngành to their branch).
+    fallback: userRole === 'admin' || userRole === 'truong_nganh' ? 'all' : '',
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -358,7 +360,7 @@ export default function Students() {
                     <SelectValue placeholder="Chọn chi đoàn" />
                   </SelectTrigger>
                   <SelectContent>
-                    {canViewAll && <SelectItem value="all">Tất cả chi đoàn</SelectItem>}
+                    {canViewAll && <SelectItem value="all">{userRole === 'truong_nganh' ? 'Tất cả chi đoàn trong ngành' : 'Tất cả chi đoàn'}</SelectItem>}
                     {(classes || []).map(cls => (
                       <SelectItem key={cls.id} value={cls.id}>
                         {cls.name}

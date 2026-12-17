@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { compareByGivenName } from '@/lib/names';
 import { toast } from 'sonner';
 import { fetchAllRows } from '@/lib/fetchAll';
 
@@ -65,7 +66,8 @@ export function useStudents(classId?: string, status: 'active' | 'inactive' = 'a
         return query.range(from, to);
       });
 
-      return rows as Student[];
+      // Roll order: by given name, like the paper attendance sheet.
+      return (rows as Student[]).sort((a, b) => compareByGivenName(a.name, b.name));
     },
   });
 }

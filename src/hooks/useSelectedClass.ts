@@ -28,6 +28,8 @@ interface Options {
   initial?: string;
   // Whether "all" is a valid choice on this page (Đoàn viên for admin / Trưởng Ngành).
   allowAll?: boolean;
+  // Used when nothing else applies, e.g. "all" so the list is not empty on arrival.
+  fallback?: string;
 }
 
 /**
@@ -36,7 +38,7 @@ interface Options {
  * - Otherwise the class chosen on another page in this tab is reused when it is still in the list.
  */
 export function useSelectedClass(classes: { id: string }[] | undefined, options: Options = {}) {
-  const { initial = '', allowAll = false } = options;
+  const { initial = '', allowAll = false, fallback = '' } = options;
   const [selected, setSelectedState] = useState<string>(initial);
 
   useEffect(() => {
@@ -46,9 +48,10 @@ export function useSelectedClass(classes: { id: string }[] | undefined, options:
       if (isValid(current)) return current;
       if (classes.length === 1) return classes[0].id;
       const remembered = readStored();
-      return isValid(remembered) ? remembered : '';
+      if (isValid(remembered)) return remembered;
+      return isValid(fallback) ? fallback : '';
     });
-  }, [classes, allowAll]);
+  }, [classes, allowAll, fallback]);
 
   const setSelected = useCallback((id: string) => {
     setSelectedState(id);

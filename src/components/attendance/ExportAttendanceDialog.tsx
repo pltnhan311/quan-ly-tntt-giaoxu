@@ -20,6 +20,7 @@ import { generateAttendanceReportCSV, downloadCSV, getWeeksInMonth } from '@/uti
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { supabase } from '@/integrations/supabase/client';
+import { compareByGivenName } from '@/lib/names';
 import { toast } from 'sonner';
 
 interface ExportAttendanceDialogProps {
@@ -78,6 +79,8 @@ export function ExportAttendanceDialog({
         toast.error('Chi đoàn chưa có đoàn viên');
         return;
       }
+
+      students.sort((a, b) => compareByGivenName(a.name, b.name));
 
       // Get date range for the month
       const startDate = format(sundays[0], 'yyyy-MM-dd');
