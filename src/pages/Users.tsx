@@ -171,14 +171,14 @@ export default function Users() {
                                 <Badge variant={roleBadgeVariants[user.role]} className="w-fit">
                                   {roleLabels[user.role]}
                                 </Badge>
-                                <span className="text-[11px] text-muted-foreground">Quản lý từ phân công ngành</span>
+                                <span className="text-xs text-muted-foreground">Quản lý từ phân công ngành</span>
                               </div>
                             ) : isSelf ? (
                               <div className="flex w-[190px] flex-col gap-1">
                                 <Badge variant={roleBadgeVariants[user.role]} className="w-fit">
                                   {roleLabels[user.role]}
                                 </Badge>
-                                <span className="text-[11px] text-muted-foreground">Không tự đổi vai trò của mình</span>
+                                <span className="text-xs text-muted-foreground">Không tự đổi vai trò của mình</span>
                               </div>
                             ) : (
                               <Select

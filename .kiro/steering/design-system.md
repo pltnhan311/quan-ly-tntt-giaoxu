@@ -30,12 +30,20 @@
 - `PageHeader`, `SectionCard` (khối có tiêu đề 16px, icon, mô tả, actions), `IconTile`, `StatTile` (thẻ số; `tone="alert"` khi cần chú ý), `Pill`, `SoftAlert`, `EmptyState`, `ListSkeleton`.
 - Dùng component gốc `src/components/ui/*` (shadcn) đã chỉnh sẵn; không ghi đè chiều cao, bo góc, bóng ở trang.
 
+## Mật độ thông tin
+
+- Đầu một khối (card) chỉ có tiêu đề + một dòng mô tả (``CardDescription className="mt-1"``), nút hành động bên phải, căn giữa theo chiều dọc. Thông tin phụ gộp vào dòng mô tả, ngăn bằng " · ".
+- Bộ lọc, công tắc, tab nằm trong card lọc phía trên trang, không chen vào đầu bảng.
+- Không lặp lại thông tin đã có trong bộ lọc (ví dụ tên chi đoàn đang chọn).
+- Công thức, giải thích dài: một dòng ``text-xs text-muted-foreground`` dưới bảng.
+- Khoảng cách: 4–8px giữa các dòng chữ liên quan, 16px giữa các nhóm trong khối, 24px giữa các khối.
+- Danh sách tên (GLV phụ trách...) là chữ thường ngăn bằng dấu phẩy, không làm thành nhiều chip nhỏ. Nhãn đi kèm một dòng (vai trò, đã nghỉ) đặt ở dòng dưới tên để các hàng bảng đều nhau.
 ## Kích thước và chữ
 
 - Nút, ô nhập, ô chọn cao 40px (mặc định). Không thêm `h-11`/`h-12`. Mỗi khu vực một nút chính; còn lại `outline`, `secondary`, `ghost`.
 - Card `rounded-xl`, đệm 24px (thẻ số 20px). Variant: `elevated` cho khối chính, `interactive` cho thẻ bấm được, `flat` cho khối lồng.
 - Ô biểu tượng một kiểu: 40px, `rounded-lg bg-secondary text-primary`.
-- Chữ: tiêu đề trang 24px, tiêu đề khối 16px, nội dung 14px, chú thích 12px. Be Vietnam Pro cho tiêu đề, Noto Sans cho nội dung.
+- Chữ: tiêu đề trang 24px, tiêu đề khối 16px, nội dung 14px, chú thích 12px. Không dùng chữ nhỏ hơn 12px. Be Vietnam Pro cho tiêu đề, Noto Sans cho nội dung.
 
 ## Hiệu ứng
 

@@ -105,6 +105,8 @@ export default function Reports() {
     if (period === 'term2') return month <= 7;
     return date.startsWith(period);
   };
+  const periodLabel =
+    period === 'year' ? 'Cả năm' : period === 'term1' ? 'Học kỳ 1' : period === 'term2' ? 'Học kỳ 2' : `Tháng ${Number(period.slice(5))}/${period.slice(0, 4)}`;
   const periodAttendance = (attendanceRecords || []).filter(r => inPeriod(r.date));
   const periodMass = (massRecords || []).filter(r => inPeriod(r.date));
   // "Dưới 50%" uses the same red threshold as everywhere else; lowest first.
@@ -293,11 +295,9 @@ export default function Reports() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <BarChart3 className="h-5 w-5" />
-                      Báo cáo chuyên cần - {selectedClassInfo?.name}
+                      Chuyên cần
                     </CardTitle>
-                    <CardDescription>
-                      Thống kê điểm danh giáo lý
-                    </CardDescription>
+                    <CardDescription className="mt-1">Điểm danh giáo lý · {periodLabel}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {attendanceReport.length > 0 ? (
@@ -347,11 +347,9 @@ export default function Reports() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Church className="h-5 w-5" />
-                      Báo cáo tham dự Thánh lễ - {selectedClassInfo?.name}
+                      Tham dự Thánh lễ
                     </CardTitle>
-                    <CardDescription>
-                      Thống kê tham dự Thánh lễ Chúa nhật
-                    </CardDescription>
+                    <CardDescription className="mt-1">Thánh lễ Chúa nhật · {periodLabel}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {massAttendanceReport.length > 0 ? (
@@ -399,11 +397,9 @@ export default function Reports() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <TrendingUp className="h-5 w-5" />
-                      Báo cáo điểm số - {selectedClassInfo?.name}
+                      Điểm số
                     </CardTitle>
-                    <CardDescription>
-                      Điểm trung bình các học kỳ và cả năm
-                    </CardDescription>
+                    <CardDescription className="mt-1">Trung bình học kỳ 1, học kỳ 2 và cả năm</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {scoreReport.length > 0 ? (

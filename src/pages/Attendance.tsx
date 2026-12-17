@@ -4,7 +4,7 @@ import { SundayPicker } from '@/components/attendance/SundayPicker';
 import { latestSunday, toISODate } from '@/lib/sundays';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -377,26 +377,17 @@ export default function Attendance() {
 
             <Card variant="elevated">
               <CardHeader>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <CardTitle className="flex items-center gap-2 text-xl">
+                    <CardTitle className="flex items-center gap-2">
                       <Users className="h-5 w-5" aria-hidden="true" />
-                      {selectedClassInfo?.name} - Chủ nhật {format(parseISO(selectedDate), 'dd/MM/yyyy')}
+                      Chủ nhật {format(parseISO(selectedDate), 'dd/MM/yyyy')}
                     </CardTitle>
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                        <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground">
-                          {sessionTime}
-                        </span>
-                        <span>•</span>
-                        <span className="font-medium">{classStudents.length} đoàn viên</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Thánh lễ và giáo lý được lưu cùng một lần cho Chủ nhật này.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
+                    <CardDescription className="mt-1">
+                      {sessionTime} · {classStudents.length} đoàn viên
+                      {isEditing && ' · Thánh lễ và giáo lý được lưu cùng một lần.'}
+                    </CardDescription>
+                  </div>                  <div className="flex shrink-0 gap-2">
                     {!canManageSelectedClass ? (
                       <Badge variant="outline">Chỉ xem</Badge>
                     ) : isEditing ? (

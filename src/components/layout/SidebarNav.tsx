@@ -36,7 +36,7 @@ export function SidebarLinks({ collapsed = false, onNavigate }: { collapsed?: bo
         if (items.length === 0) return null;
         return (
           <div key={group.label} className="space-y-0.5">
-            {!collapsed && <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground">{group.label}</p>}
+            {!collapsed && <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>}
             {items.map(item => {
               const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (

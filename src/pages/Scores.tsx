@@ -271,6 +271,15 @@ export default function Scores() {
                     </TabsList>
                   </Tabs>
 
+                  {term && (
+                    <div className="flex flex-col gap-1">
+                      <label className="flex h-10 cursor-pointer items-center gap-2 text-sm">
+                        <Switch checked={onlyMissing} onCheckedChange={setOnlyMissing} />
+                        Chỉ hiện em còn thiếu điểm
+                      </label>
+                    </div>
+                  )}
+
                   {!canManage && <Badge variant="outline" className="self-center">Chỉ xem</Badge>}
 
                   {canManage && term && (
@@ -328,32 +337,21 @@ export default function Scores() {
         ) : (
           <Card variant="elevated">
             <CardHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <TrendingUp className="h-5 w-5" aria-hidden="true" />
-                    Bảng điểm - {selectedClassInfo?.name}
+                    {term ? `Bảng điểm học kỳ ${term}` : 'Điểm trung bình cả năm'}
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="mt-1">
                     {term
                       ? isEditing
-                        ? `Đang nhập điểm học kỳ ${term}. Để trống ô nào thì ô đó chưa có điểm.`
-                        : `Học kỳ ${term}: ${testCount} bài kiểm tra và điểm cuối kỳ. ĐTB kỳ = (trung bình các bài kiểm tra + cuối kỳ) / 2.`
-                      : 'Điểm trung bình các học kỳ và cả năm'}
+                        ? 'Đang nhập điểm. Để trống ô nào thì ô đó chưa có điểm.'
+                        : missingCount === 0
+                          ? `${testCount} bài kiểm tra và điểm cuối kỳ · Cả lớp đã đủ điểm`
+                          : `${testCount} bài kiểm tra và điểm cuối kỳ · ${missingCount} em chưa đủ điểm`
+                      : 'Trung bình học kỳ 1, học kỳ 2 và cả năm'}
                   </CardDescription>
-                  {term && (
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <label className="flex cursor-pointer items-center gap-2 text-sm">
-                        <Switch checked={onlyMissing} onCheckedChange={setOnlyMissing} />
-                        Chỉ hiện em còn thiếu điểm
-                      </label>
-                      <span className="text-sm text-muted-foreground">
-                        {missingCount === 0
-                          ? `Cả lớp đã đủ điểm học kỳ ${term}`
-                          : `${missingCount} em chưa đủ điểm học kỳ ${term}`}
-                      </span>
-                    </div>
-                  )}
                 </div>
                 {term && canManage && !isEditing && (
                   <div className="flex shrink-0 gap-2">
@@ -451,6 +449,9 @@ export default function Scores() {
                   </Table>
                 )}
               </div>
+              {term && (
+                <p className="mt-4 text-xs text-muted-foreground">ĐTB kỳ = (trung bình các bài kiểm tra + điểm cuối kỳ) / 2</p>
+              )}
             </CardContent>
           </Card>
         )}

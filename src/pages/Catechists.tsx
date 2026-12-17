@@ -412,14 +412,18 @@ export default function Catechists() {
                   {filteredCatechists.map((catechist, index) => (
                     <TableRow key={catechist.id} className={cn(!catechist.is_active && 'opacity-60')}>
                       <TableCell>{index + 1}</TableCell>
-                      <TableCell className="font-medium">
-                        {catechist.name}
-                        {roles?.get(catechist.user_id) && roles.get(catechist.user_id) !== 'glv' && (
-                          <Badge variant="outline" className="ml-2">
-                            {STAFF_ROLE_LABELS[roles.get(catechist.user_id)!]}
-                          </Badge>
+                      <TableCell>
+                        <p className="font-medium">{catechist.name}</p>
+                        {((roles?.get(catechist.user_id) && roles.get(catechist.user_id) !== 'glv') || !catechist.is_active) && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {roles?.get(catechist.user_id) && roles.get(catechist.user_id) !== 'glv' && (
+                              <Badge variant={roles.get(catechist.user_id) === 'admin' ? 'brand' : 'info'}>
+                                {STAFF_ROLE_LABELS[roles.get(catechist.user_id)!]}
+                              </Badge>
+                            )}
+                            {!catechist.is_active && <Badge variant="outline">Đã nghỉ</Badge>}
+                          </div>
                         )}
-                        {!catechist.is_active && <Badge variant="outline" className="ml-2">Đã nghỉ</Badge>}
                       </TableCell>
                       <TableCell>{catechist.baptism_name || '-'}</TableCell>
                       <TableCell>{catechist.email || '-'}</TableCell>
