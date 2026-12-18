@@ -55,7 +55,7 @@ Quy mô: khoảng 700 đoàn viên, mỗi chi đoàn khoảng 25 em.
 - **Dữ liệu lớn:** Supabase cắt ở 1000 dòng; dùng `fetchAllRows` (`src/lib/fetchAll.ts`) cho các bảng có thể lớn hơn.
 - **Giao diện:** `AppShell` giữ menu và header, trang tải lười (`React.lazy`). Thẻ số liệu theo kiểu ô biểu tượng nền nhạt + nhãn + con số trung tính.
 - **Chi đoàn:** bộ lọc niên khóa mặc định là niên khóa đang hoạt động, có dòng báo khi còn chi đoàn ở niên khóa khác.
-- Migration nằm ở `supabase/migrations/` theo thứ tự thời gian; **chạy tay** trong Supabase SQL Editor (không dùng CLI). Edge function **deploy tay** trên Dashboard. Đã chạy trên Supabase đến hết `20260901000016_parish_settings.sql`.
+- Migration nằm ở `supabase/migrations/` theo thứ tự thời gian; **chạy tay** trong Supabase SQL Editor (không dùng CLI). Edge function **deploy tay** trên Dashboard. Đã chạy trên Supabase đến hết `20260901000017_academic_year_terms.sql`.
   Khi đổi cấu trúc DB nhớ cập nhật `src/integrations/supabase/types.ts`.
 
 ## Cách người dùng thích làm việc
