@@ -30,7 +30,7 @@ export function AdminDashboard({ data }: { data: DashboardData }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Tổng đoàn viên" value={dash(studentCount)} hint={activeYear?.name || 'Chưa có niên khóa'} icon={Users} />
         <StatTile label="Chi đoàn" value={dash(classes.length)} hint="Trong niên khóa hiện tại" icon={GraduationCap} />
         <StatTile label="Giáo lý viên" value={dash(catechistCount)} hint="Không tính quản trị viên" icon={UserCheck} />

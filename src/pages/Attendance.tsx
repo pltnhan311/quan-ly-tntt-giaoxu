@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { SundayPicker } from '@/components/attendance/SundayPicker';
+import { AttendanceMobileList } from '@/components/attendance/AttendanceMobileList';
+import { MobileActionBar } from '@/components/common/MobileActionBar';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { latestSunday, toISODate } from '@/lib/sundays';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FilterBar } from '@/components/common/FilterBar';
@@ -82,8 +85,8 @@ function StatItem({
 }) {
   const colors = STAT_TONES[tone];
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-3">
-      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', colors.tile)}>
+    <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-2.5 sm:p-3">
+      <div className={cn('hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex', colors.tile)}>
         <Icon className={cn('h-5 w-5', colors.icon)} aria-hidden="true" />
       </div>
       <div className="min-w-0">
@@ -120,6 +123,7 @@ export default function Attendance() {
   const [selectedClass, setSelectedClass] = useSelectedClass(classes, { initial: searchParams.get('classId') || '' });
   const [selectedDate, setSelectedDate] = useState<string>(() => toISODate(latestSunday()));
 
+  const isMobile = useIsMobile();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showEditConfirm, setShowEditConfirm] = useState(false);
@@ -346,26 +350,27 @@ export default function Attendance() {
           </Card>
         ) : (
           <div className="space-y-6">
-            {showStats && (
+            {/* On a phone the counts sit in the bottom bar while editing, so the list starts higher. */}
+            {showStats && !(isMobile && isEditing) && (
               <Card>
                 <CardContent className="grid p-0 xl:grid-cols-2 xl:divide-x">
-                  <section className="p-5" aria-label="Thống kê giáo lý">
+                  <section className="p-4 sm:p-5" aria-label="Thống kê giáo lý">
                     <div className="mb-4 flex items-baseline justify-between">
                       <h3 className="text-sm font-semibold text-foreground">Giáo lý</h3>
                       <span className="text-xs text-muted-foreground">Tổng: {classStudents.length}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
                       <StatItem icon={CheckCircle2} value={stats.present} label="Có mặt" tone="success" />
                       <StatItem icon={XCircle} value={stats.absent} label="Vắng" tone="destructive" />
                       <StatItem icon={AlertCircle} value={stats.excused} label="Có phép" tone="muted" />
                     </div>
                   </section>
-                  <section className="border-t p-5 xl:border-t-0" aria-label="Thống kê Thánh lễ">
+                  <section className="border-t p-4 sm:p-5 xl:border-t-0" aria-label="Thống kê Thánh lễ">
                     <div className="mb-4 flex items-baseline justify-between">
                       <h3 className="text-sm font-semibold text-foreground">Thánh lễ</h3>
                       <span className="text-xs text-muted-foreground">Tổng: {classStudents.length}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
                       <StatItem icon={CheckCircle2} value={massAttendedCount} label="Tham dự" tone="success" />
                       <StatItem icon={XCircle} value={massAbsentCount} label="Không tham dự" tone="destructive" />
                     </div>
@@ -390,7 +395,7 @@ export default function Attendance() {
                     {!canManageSelectedClass ? (
                       <Badge variant="outline">Chỉ xem</Badge>
                     ) : isEditing ? (
-                      <>
+                      isMobile ? null : <>
                         <Button variant="outline" onClick={() => setIsEditing(false)} disabled={isSaving}>
                           Hủy
                         </Button>
@@ -422,6 +427,22 @@ export default function Attendance() {
                 </div>
               </CardHeader>
               <CardContent>
+                {isMobile ? (
+                  <AttendanceMobileList
+                    students={classStudents}
+                    editingOf={id => (isEditing ? records.find(r => r.studentId === id) : undefined)}
+                    savedOf={id => {
+                      const attendance = savedAttendance?.find(r => r.student_id === id);
+                      const mass = savedMass?.find(r => r.student_id === id);
+                      return {
+                        status: attendance?.status as AttendanceStatus | undefined,
+                        note: attendance?.note,
+                        massAttended: mass ? mass.attended : undefined,
+                      };
+                    }}
+                    onChange={updateRecord}
+                  />
+                ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -528,8 +549,25 @@ export default function Attendance() {
                     </TableBody>
                   </Table>
                 </div>
+                )}
               </CardContent>
             </Card>
+
+            {isMobile && isEditing && canManageSelectedClass && (
+              <MobileActionBar>
+                <Button variant="outline" className="h-11 flex-1" onClick={() => setIsEditing(false)} disabled={isSaving}>
+                  Hủy
+                </Button>
+                <Button variant="success" className="h-11 flex-[2]" onClick={handleSave} disabled={isSaving}>
+                  {isSaving ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                  )}
+                  Lưu ({stats.present}/{classStudents.length} có mặt)
+                </Button>
+              </MobileActionBar>
+            )}
           </div>
         )}
 

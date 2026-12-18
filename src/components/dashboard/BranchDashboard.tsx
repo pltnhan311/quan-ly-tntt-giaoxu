@@ -13,7 +13,7 @@ export function BranchDashboard({ data }: { data: DashboardData }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <StatTile label="Đoàn viên trong ngành" value={dash(studentCount)} hint={myBranch ? `Ngành ${myBranch.name}` : undefined} icon={Users} />
         <StatTile label="Chi đoàn trong ngành" value={dash(classes.length)} hint="Đang hoạt động" icon={GraduationCap} />
         <StatTile label="Giáo lý viên trong ngành" value={dash(catechistCount)} hint="Cùng phụ trách" icon={UserCheck} />

@@ -245,7 +245,7 @@ export default function Reports() {
         ) : (
           <>
             {/* Summary Stats */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
               <StatTile label="TB chuyên cần" value={avgAttendance === null ? '-' : Math.round(avgAttendance) + '%'} hint={periodLabel} icon={Users} />
               <StatTile label="TB tham dự lễ" value={avgMassAttendance === null ? '-' : Math.round(avgMassAttendance) + '%'} hint={periodLabel} icon={Church} />
               <StatTile label="ĐTB lớp" value={avgScore === null ? '-' : round1(avgScore)} hint="Cả năm" icon={TrendingUp} />            </div>

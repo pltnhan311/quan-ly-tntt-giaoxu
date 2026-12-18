@@ -39,9 +39,9 @@ export function AppShell() {
           Bỏ qua đến nội dung chính
         </a>
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <Header title={meta.title} />
-          <div id="main-content" className="px-4 py-8 sm:px-6 lg:px-10">
+          <div id="main-content" className="px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
             <div className="mx-auto w-full max-w-6xl">
               <Suspense
                 fallback={

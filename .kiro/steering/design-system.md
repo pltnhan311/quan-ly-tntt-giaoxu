@@ -61,3 +61,11 @@
 - Nút đổi giao diện ở header (`ThemeToggle`): Sáng / Tối / Theo máy, mặc định Sáng, lưu ở localStorage `tntt-theme` (next-themes, class `dark` trên `<html>`).
 - Chỉ dùng token (`bg-card`, `text-muted-foreground`...), không viết cứng `bg-white`/`text-black`. Màu riêng (như badge ngành trong `src/lib/branches.ts`) phải có kèm biến thể `dark:`.
 - Link và viền focus bàn phím ở chế độ tối là xanh tím nhạt (navy của logo quá tối trên nền tối).
+
+## Điện thoại (PWA)
+
+- Mốc điện thoại: dưới 768px (`useIsMobile` trong `src/hooks/use-mobile.tsx`). Dưới mốc này danh sách nhập liệu hiện dạng thẻ, từ mốc trở lên giữ bảng. Chỉ render một trong hai, không ẩn bằng CSS.
+- Nút chính trên thẻ điện thoại cao 44px (`h-11`). Ô nhập điểm bật bàn phím số (`inputMode="decimal"`).
+- Khi đang nhập cả danh sách (điểm danh, điểm số), Hủy / Lưu nằm ở `MobileActionBar` dính đáy màn hình.
+- Ô thống kê: điện thoại xếp 3 cột (nhóm 3 ô) hoặc 2 cột (nhóm 4 ô), ẩn icon, nhãn ngắn.
+- Trang nào có bảng rộng: cột nội dung phải co được (`SidebarInset` có `min-w-0`), bảng tự cuộn trong khung của nó.

@@ -6,6 +6,8 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { FilterBar } from '@/components/common/FilterBar';
 import { EmptyState } from '@/components/common/EmptyState';
 import { StatTile } from '@/components/common/StatTile';
+import { MobileActionBar } from '@/components/common/MobileActionBar';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -63,6 +65,7 @@ export default function Scores() {
   const { data: classes, isLoading: classesLoading } = useClasses();
   // Links from the class page pass ?classId=, which wins over the remembered class.
   const [searchParams] = useSearchParams();
+  const isMobile = useIsMobile();
   const [selectedClass, setSelectedClass] = useSelectedClass(classes, { initial: searchParams.get('classId') || '' });
   const { data: activeYear } = useActiveAcademicYear();
   const [tab, setTabState] = useState<Tab>(() => String(currentTermOf(null)) as Tab);
@@ -194,7 +197,7 @@ export default function Scores() {
 
   const isLoading = classesLoading || (!!selectedClass && (studentsLoading || scoresLoading || countsLoading));
 
-  const renderCellInput = (studentId: string, termNumber: number, kind: 'test' | 'final', seq: number, label: string, studentName: string) => {
+  const renderCellInput = (studentId: string, termNumber: number, kind: 'test' | 'final', seq: number, label: string, studentName: string, wide = false) => {
     const key = scoreKey(studentId, termNumber, kind, seq);
     return (
       <Input
@@ -203,7 +206,7 @@ export default function Scores() {
         autoComplete="off"
         aria-label={`${studentName}: ${label}`}
         aria-invalid={invalidKeys.has(key)}
-        className={cn('mx-auto w-20 text-center', invalidKeys.has(key) && 'border-destructive focus-visible:ring-destructive')}
+        className={cn(wide ? 'h-11 w-full text-center text-base' : 'mx-auto w-20 text-center', invalidKeys.has(key) && 'border-destructive focus-visible:ring-destructive')}
         value={draft[key] ?? ''}
         onChange={event => setDraft(current => ({ ...current, [key]: event.target.value }))}
       />
@@ -215,18 +218,18 @@ export default function Scores() {
       title="Điểm số"
       subtitle="Nhập và xem điểm kiểm tra, điểm cuối kỳ theo học kỳ"
     >
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {/* Class averages */}
         {selectedClass && (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <StatTile label="ĐTB lớp học kỳ 1" value={formatAverage(classTerm1)} icon={Star} />
-            <StatTile label="ĐTB lớp học kỳ 2" value={formatAverage(classTerm2)} icon={BookOpen} />
-            <StatTile label="ĐTB lớp cả năm" value={formatAverage(classYear)} icon={Award} />
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <StatTile label="ĐTB học kỳ 1" value={formatAverage(classTerm1)} icon={Star} />
+            <StatTile label="ĐTB học kỳ 2" value={formatAverage(classTerm2)} icon={BookOpen} />
+            <StatTile label="ĐTB cả năm" value={formatAverage(classYear)} icon={Award} />
           </div>
         )}
 
-        {/* Selection */}
-        <FilterBar>
+        {/* Selection (first on phones) */}
+        <FilterBar className="max-md:order-first">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
               <div className="max-w-xs flex-1 space-y-2">
                 <label htmlFor="scores-class" className="text-sm font-medium">Chọn lớp</label>
@@ -265,7 +268,7 @@ export default function Scores() {
 
                   {!canManage && <Badge variant="outline" className="self-center">Chỉ xem</Badge>}
 
-                  {canManage && term && (
+                  {canManage && term && !(isMobile && isEditing) && (
                     <>
                       <Button
                         variant={isEditing ? 'outline' : 'default'}
@@ -368,6 +371,49 @@ export default function Scores() {
               </div>
             </CardHeader>
             <CardContent>
+              {isMobile ? (
+                <ul className="divide-y">
+                  {classStudents.map((student, index) => (!onlyMissing || isMissing(student.id)) && (
+                    <li key={student.id} className="py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 shrink-0 text-right text-sm tabular-nums text-muted-foreground">{index + 1}</span>
+                        <p className="min-w-0 flex-1 font-medium text-foreground">{student.name}</p>
+                        {term && (
+                          <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+                            ĐTB <ScoreBadge score={termAverageOf(student.id, term)} />
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-2 grid grid-cols-3 gap-2 pl-9">
+                        {term ? (
+                          <>
+                            {testSeqs.map(seq => (
+                              <div key={seq} className="space-y-1">
+                                <p className="text-xs text-muted-foreground">Kiểm tra {seq}</p>
+                                {isEditing
+                                  ? renderCellInput(student.id, term, 'test', seq, `Kiểm tra ${seq}`, student.name, true)
+                                  : <ScoreBadge score={valueOf(student.id, term, 'test', seq)} />}
+                              </div>
+                            ))}
+                            <div className="space-y-1">
+                              <p className="text-xs text-muted-foreground">Cuối kỳ</p>
+                              {isEditing
+                                ? renderCellInput(student.id, term, 'final', 1, 'Cuối kỳ', student.name, true)
+                                : <ScoreBadge score={valueOf(student.id, term, 'final', 1)} />}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="space-y-1"><p className="text-xs text-muted-foreground">Học kỳ 1</p><ScoreBadge score={averages[index]?.term1 ?? null} /></div>
+                            <div className="space-y-1"><p className="text-xs text-muted-foreground">Học kỳ 2</p><ScoreBadge score={averages[index]?.term2 ?? null} /></div>
+                            <div className="space-y-1"><p className="text-xs text-muted-foreground">Cả năm</p><ScoreBadge score={averages[index]?.year ?? null} /></div>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
               <div className="overflow-x-auto">
                 {term ? (
                   <Table>
@@ -431,11 +477,28 @@ export default function Scores() {
                   </Table>
                 )}
               </div>
+              )}
               {term && (
                 <p className="mt-4 text-xs text-muted-foreground">ĐTB kỳ = (trung bình các bài kiểm tra + điểm cuối kỳ) / 2</p>
               )}
             </CardContent>
           </Card>
+        )}
+
+        {isMobile && isEditing && canManage && term && (
+          <MobileActionBar>
+            <Button variant="outline" className="h-11 flex-1" onClick={() => setIsEditing(false)} disabled={saveScores.isPending}>
+              Hủy
+            </Button>
+            <Button variant="success" className="h-11 flex-[2]" onClick={handleSave} disabled={saveScores.isPending || invalidKeys.size > 0}>
+              {saveScores.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+              )}
+              Lưu điểm
+            </Button>
+          </MobileActionBar>
         )}
       </div>
     </MainLayout>

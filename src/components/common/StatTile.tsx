@@ -18,15 +18,15 @@ interface StatTileProps {
 export function StatTile({ label, value, hint, icon: Icon, tone = 'default', onClick, active = false }: StatTileProps) {
   const body = (
     <Card variant="elevated" className={cn('h-full hover:shadow-custom-lg', active && 'border-primary/60')}>
-      <CardContent className="flex items-start justify-between gap-4 p-5">
+      <CardContent className="flex items-start justify-between gap-4 p-3 sm:p-5">
         <div className="min-w-0">
-          <p className="truncate text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 font-heading text-3xl font-semibold tabular-nums text-foreground">{value}</p>
+          <p className="line-clamp-2 text-xs text-muted-foreground sm:truncate sm:text-sm">{label}</p>
+          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">{value}</p>
           {hint && <p className="mt-1 truncate text-xs text-muted-foreground">{hint}</p>}
         </div>
         <div
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+            'hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex',
             tone === 'alert' ? 'bg-destructive/10 text-destructive' : 'bg-secondary text-primary',
           )}
         >
