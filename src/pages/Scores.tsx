@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { currentTermOf } from '@/lib/terms';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -212,40 +213,10 @@ export default function Scores() {
       <div className="space-y-6">
         {/* Class averages */}
         {selectedClass && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            <Card variant="elevated">
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                  <Star className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">ĐTB lớp học kỳ 1</p>
-                  <p className="text-2xl font-bold">{formatAverage(classTerm1)}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant="elevated">
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                  <BookOpen className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">ĐTB lớp học kỳ 2</p>
-                  <p className="text-2xl font-bold">{formatAverage(classTerm2)}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant="elevated">
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
-                  <Award className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">ĐTB lớp cả năm</p>
-                  <p className="text-2xl font-bold">{formatAverage(classYear)}</p>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <StatTile label="ĐTB lớp học kỳ 1" value={formatAverage(classTerm1)} icon={Star} />
+            <StatTile label="ĐTB lớp học kỳ 2" value={formatAverage(classTerm2)} icon={BookOpen} />
+            <StatTile label="ĐTB lớp cả năm" value={formatAverage(classYear)} icon={Award} />
           </div>
         )}
 

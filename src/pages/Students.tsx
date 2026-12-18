@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/common/EmptyState';
+import { Pager } from '@/components/common/Pager';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -66,37 +67,6 @@ import { generateStudentCSV, downloadCSV, StudentImportData } from '@/utils/csvU
 
 // Rows shown per page. Keeps the table light even when everyone is listed.
 const PAGE_SIZE = 30;
-
-// Small pager for the top of the list, so users do not have to scroll to the end to change page.
-function CompactPager({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (page: number) => void }) {
-  return (
-    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-      <Button
-        variant="outline"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => onChange(page - 1)}
-        disabled={page <= 1}
-        aria-label="Trang trước"
-      >
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-      </Button>
-      <span className="min-w-[3.5rem] text-center">
-        {page}/{totalPages}
-      </span>
-      <Button
-        variant="outline"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => onChange(page + 1)}
-        disabled={page >= totalPages}
-        aria-label="Trang sau"
-      >
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </Button>
-    </div>
-  );
-}
 
 export default function Students() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -535,7 +505,7 @@ export default function Students() {
                 : `Tìm thấy ${filteredStudents.length} đoàn viên`}
             </p>
             {filteredStudents.length > PAGE_SIZE && (
-              <CompactPager page={currentPage} totalPages={totalPages} onChange={setPage} />
+              <Pager variant="compact" page={currentPage} totalPages={totalPages} onChange={setPage} />
             )}
             </div>
             {canSeeLeavers && (
@@ -660,29 +630,7 @@ export default function Students() {
                   <span>
                     Hiển thị {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredStudents.length)} / {filteredStudents.length}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage(currentPage - 1)}
-                      disabled={currentPage <= 1}
-                    >
-                      <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
-                      Trước
-                    </Button>
-                    <span>
-                      Trang {currentPage}/{totalPages}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage(currentPage + 1)}
-                      disabled={currentPage >= totalPages}
-                    >
-                      Sau
-                      <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </div>
+                  <Pager page={currentPage} totalPages={totalPages} onChange={setPage} />
                 </div>
               )}
               </>

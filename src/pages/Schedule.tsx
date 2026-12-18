@@ -11,6 +11,16 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useCreateParishEvent, useDeleteParishEvent, useParishEvents, useUpdateParishEvent } from '@/hooks/useSchedule';
 
 const toTime = (value: string) => value.slice(0, 5);
@@ -36,6 +46,7 @@ export default function Schedule() {
   const updateEvent = useUpdateParishEvent();
   const deleteEvent = useDeleteParishEvent();
   const [eventForm, setEventForm] = useState(emptyEventForm);
+  const [eventToDelete, setEventToDelete] = useState<{ id: string; title: string } | null>(null);
 
   const days = useMemo(() => {
     if (view === 'week') {
@@ -180,7 +191,7 @@ export default function Schedule() {
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => { if (window.confirm('Xóa sự kiện này?')) deleteEvent.mutate(event.id); }}
+                          onClick={() => setEventToDelete({ id: event.id, title: event.title })}
                         >
                           Xóa
                         </Button>
@@ -195,6 +206,23 @@ export default function Schedule() {
           </CardContent>
         </Card>
       </div>
+      <AlertDialog open={!!eventToDelete} onOpenChange={open => !open && setEventToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xóa sự kiện "{eventToDelete?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription>Sự kiện sẽ bị xóa khỏi lịch của cả xứ đoàn. Không thể hoàn tác.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (eventToDelete) deleteEvent.mutate(eventToDelete.id); setEventToDelete(null); }}
+            >
+              Xóa sự kiện
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 }

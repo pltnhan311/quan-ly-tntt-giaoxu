@@ -10,11 +10,14 @@ interface StatTileProps {
   icon: LucideIcon;
   // "alert" only for a number that needs attention.
   tone?: 'default' | 'alert';
+  // When set, the tile works as a filter button; "active" marks the chosen filter.
+  onClick?: () => void;
+  active?: boolean;
 }
 
-export function StatTile({ label, value, hint, icon: Icon, tone = 'default' }: StatTileProps) {
-  return (
-    <Card variant="elevated" className="hover:shadow-custom-lg">
+export function StatTile({ label, value, hint, icon: Icon, tone = 'default', onClick, active = false }: StatTileProps) {
+  const body = (
+    <Card variant="elevated" className={cn('h-full hover:shadow-custom-lg', active && 'border-primary/60')}>
       <CardContent className="flex items-start justify-between gap-4 p-5">
         <div className="min-w-0">
           <p className="truncate text-sm text-muted-foreground">{label}</p>
@@ -31,5 +34,11 @@ export function StatTile({ label, value, hint, icon: Icon, tone = 'default' }: S
         </div>
       </CardContent>
     </Card>
+  );
+  if (!onClick) return body;
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active} className="rounded-xl text-left">
+      {body}
+    </button>
   );
 }

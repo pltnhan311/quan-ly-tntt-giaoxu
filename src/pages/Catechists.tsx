@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -216,37 +217,21 @@ export default function Catechists() {
     >
       <div className="space-y-6">
         {/* Stats: each card also filters the list */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {([
             { key: 'all', label: 'Tổng GLV', value: totalCount },
             { key: 'assigned', label: 'Đang phụ trách lớp', value: assignedCount },
             { key: 'unassigned', label: 'Chưa phân lớp', value: unassignedCount },
-          ] as const).map(card => {
-            const active = !showInactive && assignFilter === card.key;
-            return (
-              <button
-                key={card.key}
-                type="button"
-                onClick={() => { setShowInactive(false); setAssignFilter(card.key); }}
-                aria-pressed={active}
-                className={cn(
-                  'rounded-xl border bg-card text-left shadow-custom-md transition-[box-shadow,border-color] duration-150 hover:shadow-custom-lg',
-                  active && 'border-primary/60',
-                )}
-              >
-                <div className="flex items-center gap-4 p-5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{card.label}</p>
-                    <p className="text-2xl font-bold">{rolesReady ? card.value : '-'}</p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+          ] as const).map(card => (
+            <StatTile
+              key={card.key}
+              label={card.label}
+              value={rolesReady ? card.value : '-'}
+              icon={GraduationCap}
+              active={!showInactive && assignFilter === card.key}
+              onClick={() => { setShowInactive(false); setAssignFilter(card.key); }}
+            />
+          ))}        </div>
         {/* Filters */}
         <Card variant="flat" className="border-border/80 bg-card/80">
           <CardContent className="pt-6">

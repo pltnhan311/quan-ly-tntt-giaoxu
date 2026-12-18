@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -247,41 +248,10 @@ export default function Reports() {
         ) : (
           <>
             {/* Summary Stats */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              <Card variant="elevated">
-                <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
-                    <Users className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">TB Chuyên cần</p>
-                    <p className="text-2xl font-bold">{avgAttendance === null ? '-' : Math.round(avgAttendance) + '%'}</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card variant="elevated">
-                <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                    <Church className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">TB Tham dự lễ</p>
-                    <p className="text-2xl font-bold">{avgMassAttendance === null ? '-' : Math.round(avgMassAttendance) + '%'}</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card variant="elevated">
-                <CardContent className="flex items-center gap-4 p-5 sm:p-6">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                    <TrendingUp className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">ĐTB lớp</p>
-                    <p className="text-2xl font-bold">{avgScore === null ? '-' : round1(avgScore)}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <StatTile label="TB chuyên cần" value={avgAttendance === null ? '-' : Math.round(avgAttendance) + '%'} hint={periodLabel} icon={Users} />
+              <StatTile label="TB tham dự lễ" value={avgMassAttendance === null ? '-' : Math.round(avgMassAttendance) + '%'} hint={periodLabel} icon={Church} />
+              <StatTile label="ĐTB lớp" value={avgScore === null ? '-' : round1(avgScore)} hint="Cả năm" icon={TrendingUp} />            </div>
 
             {/* Reports Tabs */}
             <Tabs defaultValue="attendance" className="space-y-6">

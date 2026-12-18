@@ -559,16 +559,16 @@ export default function Classes() {
           <p className="text-sm text-muted-foreground">
             Đang xem niên khóa {(academicYears || []).find(year => year.id === selectedYearFilter)?.name}.{' '}
             Còn {(classes?.length ?? 0) - filteredClasses.length} chi đoàn ở niên khóa khác.{' '}
-            <button
-              type="button"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+            <Button
+              variant="link"
+              className="h-auto p-0 font-medium"
               onClick={() => {
                 setYearChoice('all');
                 setSelectedBranchFilter('all');
               }}
             >
               Xem tất cả niên khóa
-            </button>
+            </Button>
           </p>
         )}
 
