@@ -110,8 +110,3 @@ export function rankOf(average: number): { label: string; tone: RankTone } {
   if (shown >= 5) return { label: 'Trung bình', tone: 'warning' };
   return { label: 'Yếu', tone: 'danger' };
 }
-
-// Term that is being taught now: học kỳ 2 runs from January to July, học kỳ 1 from August to December.
-export function currentTerm(today = new Date()): 1 | 2 {
-  return today.getMonth() <= 6 ? 2 : 1;
-}

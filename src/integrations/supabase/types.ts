@@ -22,6 +22,10 @@ export type Database = {
           is_active: boolean
           name: string
           start_date: string
+          term1_end: string | null
+          term1_start: string | null
+          term2_end: string | null
+          term2_start: string | null
           updated_at: string
         }
         Insert: {
@@ -31,6 +35,10 @@ export type Database = {
           is_active?: boolean
           name: string
           start_date: string
+          term1_end?: string | null
+          term1_start?: string | null
+          term2_end?: string | null
+          term2_start?: string | null
           updated_at?: string
         }
         Update: {
@@ -40,6 +48,10 @@ export type Database = {
           is_active?: boolean
           name?: string
           start_date?: string
+          term1_end?: string | null
+          term1_start?: string | null
+          term2_end?: string | null
+          term2_start?: string | null
           updated_at?: string
         }
         Relationships: []

@@ -24,6 +24,8 @@ import {
 } from '@/components/ui/table';
 import { useClasses } from '@/hooks/useClasses';
 import { useSelectedClass } from '@/hooks/useSelectedClass';
+import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
+import { termOfDate, termRangeLabel } from '@/lib/terms';
 import { useStudents } from '@/hooks/useStudents';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -90,7 +92,7 @@ export default function Reports() {
   const scoreIndex = useMemo(() => buildScoreIndex(scores ?? []), [scores]);
 
   // Period for the two attendance tabs: the whole year, a term, or one month that has data.
-  // Học kỳ 1 runs August–December, học kỳ 2 January–July (same as the Scores page).
+  // Term dates come from the active academic year (Niên khóa page).
   const [period, setPeriod] = useState<string>('year');
   const [onlyLow, setOnlyLow] = useState(false);
   const monthOptions = useMemo(() => {
@@ -98,11 +100,11 @@ export default function Reports() {
     for (const row of [...(attendanceRecords || []), ...(massRecords || [])]) months.add(row.date.slice(0, 7));
     return [...months].sort().reverse();
   }, [attendanceRecords, massRecords]);
+  const { data: activeYear } = useActiveAcademicYear();
   const inPeriod = (date: string) => {
     if (period === 'year') return true;
-    const month = Number(date.slice(5, 7));
-    if (period === 'term1') return month >= 8;
-    if (period === 'term2') return month <= 7;
+    if (period === 'term1') return termOfDate(date, activeYear) === 1;
+    if (period === 'term2') return termOfDate(date, activeYear) === 2;
     return date.startsWith(period);
   };
   const periodLabel =
@@ -213,8 +215,8 @@ export default function Reports() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="year">Cả năm</SelectItem>
-                        <SelectItem value="term1">Học kỳ 1 (tháng 8 – 12)</SelectItem>
-                        <SelectItem value="term2">Học kỳ 2 (tháng 1 – 7)</SelectItem>
+                        <SelectItem value="term1">Học kỳ 1 ({termRangeLabel(1, activeYear)})</SelectItem>
+                        <SelectItem value="term2">Học kỳ 2 ({termRangeLabel(2, activeYear)})</SelectItem>
                         {monthOptions.map(month => (
                           <SelectItem key={month} value={month}>
                             Tháng {Number(month.slice(5))}/{month.slice(0, 4)}

@@ -7,6 +7,10 @@ export interface AcademicYear {
   name: string;
   start_date: string;
   end_date: string;
+  term1_start: string | null;
+  term1_end: string | null;
+  term2_start: string | null;
+  term2_end: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -53,7 +57,7 @@ export function useCreateAcademicYear() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (academicYear: { name: string; start_date: string; end_date: string; is_active?: boolean }) => {
+    mutationFn: async (academicYear: { name: string; start_date: string; end_date: string; is_active?: boolean; term1_start?: string | null; term1_end?: string | null; term2_start?: string | null; term2_end?: string | null }) => {
       const { data, error } = await supabase
         .from('academic_years')
         .insert(academicYear)

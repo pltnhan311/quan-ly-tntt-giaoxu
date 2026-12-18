@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
+import { currentTermOf } from '@/lib/terms';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -42,7 +44,6 @@ import {
   scoreKey,
   studentAverages,
   termAverage,
-  currentTerm,
 } from '@/lib/scoring';
 import { useAuth } from '@/contexts/AuthContext';
 import { ScoreBadge } from '@/components/scores/ScoreBadge';
@@ -57,7 +58,14 @@ export default function Scores() {
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
   const [selectedClass, setSelectedClass] = useSelectedClass(classes);
-  const [tab, setTab] = useState<Tab>(() => String(currentTerm()) as Tab);
+  const { data: activeYear } = useActiveAcademicYear();
+  const [tab, setTabState] = useState<Tab>(() => String(currentTermOf(null)) as Tab);
+  const [tabTouched, setTabTouched] = useState(false);
+  const setTab = (value: Tab) => { setTabTouched(true); setTabState(value); };
+  // Open the current term from the active year's term dates once they load.
+  useEffect(() => {
+    if (activeYear && !tabTouched) setTabState(String(currentTermOf(activeYear)) as Tab);
+  }, [activeYear, tabTouched]);
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   // What the user typed, by score key. Kept as text so "7." can be typed on the way to "7.5".

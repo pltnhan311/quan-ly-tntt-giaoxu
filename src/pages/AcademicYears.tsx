@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useAcademicYears, useCreateAcademicYear, useUpdateAcademicYear, useDeleteAcademicYear, useAcademicYearCounts, useSetActiveAcademicYear } from '@/hooks/useAcademicYears';
+import { AcademicYear, useAcademicYears, useCreateAcademicYear, useUpdateAcademicYear, useDeleteAcademicYear, useAcademicYearCounts, useSetActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { useClasses } from '@/hooks/useClasses';
 import {
   AlertDialog,
@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { defaultTerms, termDatesError, termRangeLabel } from '@/lib/terms';
 import { BRANCH_ORDER, branchColor } from '@/lib/branches';
 
 export default function AcademicYears() {
@@ -62,24 +63,52 @@ export default function AcademicYears() {
   const [yearToActivate, setYearToActivate] = useState<{ id: string; name: string } | null>(null);
   const [yearToDelete, setYearToDelete] = useState<{ id: string; name: string } | null>(null);
   const [expandedYearId, setExpandedYearId] = useState<string | null>(null);
-  const [newYear, setNewYear] = useState({
-    name: '',
-    start_date: '',
-    end_date: ''
-  });
+  const emptyYear = { name: '', start_date: '', end_date: '', term1_start: '', term1_end: '', term2_start: '', term2_end: '' };
+  const [newYear, setNewYear] = useState(emptyYear);
+  // Until the admin edits a term date, the terms follow the year's start and end dates.
+  const [termsTouched, setTermsTouched] = useState(false);
 
+  const setYearDates = (patch: { start_date?: string; end_date?: string }) => {
+    setNewYear(current => {
+      const next = { ...current, ...patch };
+      if (termsTouched) return next;
+      const terms = defaultTerms(next.start_date, next.end_date);
+      return {
+        ...next,
+        term1_start: terms.term1_start ?? '',
+        term1_end: terms.term1_end ?? '',
+        term2_start: terms.term2_start ?? '',
+        term2_end: terms.term2_end ?? '',
+      };
+    });
+  };
+  const setTermDate = (key: 'term1_start' | 'term1_end' | 'term2_start' | 'term2_end', value: string) => {
+    setTermsTouched(true);
+    setNewYear(current => ({ ...current, [key]: value }));
+  };
   // Branches for expanded year
   const { data: expandedBranches } = useBranches(expandedYearId ?? undefined);
 
   const openCreateDialog = () => {
     setEditingYearId(null);
-    setNewYear({ name: '', start_date: '', end_date: '' });
+    setNewYear(emptyYear);
+    setTermsTouched(false);
     setIsDialogOpen(true);
   };
 
-  const openEditDialog = (year: { id: string; name: string; start_date: string; end_date: string }) => {
+  const openEditDialog = (year: AcademicYear) => {
     setEditingYearId(year.id);
-    setNewYear({ name: year.name, start_date: year.start_date, end_date: year.end_date });
+    const terms = year.term1_start ? year : defaultTerms(year.start_date, year.end_date);
+    setNewYear({
+      name: year.name,
+      start_date: year.start_date,
+      end_date: year.end_date,
+      term1_start: terms.term1_start ?? '',
+      term1_end: terms.term1_end ?? '',
+      term2_start: terms.term2_start ?? '',
+      term2_end: terms.term2_end ?? '',
+    });
+    setTermsTouched(true);
     setIsDialogOpen(true);
   };
 
@@ -93,6 +122,12 @@ export default function AcademicYears() {
       toast.error('Ngày kết thúc phải sau ngày bắt đầu');
       return;
     }
+    const termError = termDatesError(newYear);
+    if (termError) {
+      toast.error(termError);
+      return;
+    }
+    const terms = { term1_start: newYear.term1_start, term1_end: newYear.term1_end, term2_start: newYear.term2_start, term2_end: newYear.term2_end };
     const duplicate = (academicYears || []).some(
       year => year.id !== editingYearId && year.name.trim().toLowerCase() === name.toLowerCase(),
     );
@@ -102,18 +137,19 @@ export default function AcademicYears() {
     }
 
     const onSuccess = () => {
-      setNewYear({ name: '', start_date: '', end_date: '' });
+      setNewYear(emptyYear);
       setEditingYearId(null);
       setIsDialogOpen(false);
     };
 
     if (editingYearId) {
-      updateAcademicYear.mutate({ id: editingYearId, name, start_date: newYear.start_date, end_date: newYear.end_date }, { onSuccess });
+      updateAcademicYear.mutate({ id: editingYearId, name, start_date: newYear.start_date, end_date: newYear.end_date, ...terms }, { onSuccess });
     } else {
       createAcademicYear.mutate({
         name,
         start_date: newYear.start_date,
         end_date: newYear.end_date,
+        ...terms,
         is_active: !academicYears || academicYears.length === 0,
       }, { onSuccess });
     }
@@ -190,7 +226,7 @@ export default function AcademicYears() {
                       id="startDate"
                       type="date"
                       value={newYear.start_date}
-                      onChange={(e) => setNewYear({ ...newYear, start_date: e.target.value })}
+                      onChange={(e) => setYearDates({ start_date: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
@@ -199,11 +235,26 @@ export default function AcademicYears() {
                       id="endDate"
                       type="date"
                       value={newYear.end_date}
-                      onChange={(e) => setNewYear({ ...newYear, end_date: e.target.value })}
+                      onChange={(e) => setYearDates({ end_date: e.target.value })}
                     />
                   </div>
                 </div>
-              </div>
+                <div className="space-y-3 rounded-lg border p-4">
+                  <div>
+                    <p className="text-sm font-medium">Thời gian học kỳ</p>
+                    <p className="text-xs text-muted-foreground">Dùng cho màn Điểm số và bộ lọc học kỳ ở Báo cáo. Ngày ngoài hai học kỳ (ví dụ hè) vẫn tính vào "Cả năm".</p>
+                  </div>
+                  {([
+                    { label: 'Học kỳ 1', start: 'term1_start', end: 'term1_end' },
+                    { label: 'Học kỳ 2', start: 'term2_start', end: 'term2_end' },
+                  ] as const).map(term => (
+                    <div key={term.label} className="grid grid-cols-[80px_1fr_1fr] items-center gap-3">
+                      <span className="text-sm">{term.label}</span>
+                      <Input type="date" aria-label={`${term.label} bắt đầu`} value={newYear[term.start]} onChange={e => setTermDate(term.start, e.target.value)} />
+                      <Input type="date" aria-label={`${term.label} kết thúc`} value={newYear[term.end]} onChange={e => setTermDate(term.end, e.target.value)} />
+                    </div>
+                  ))}
+                </div>              </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Hủy
@@ -247,6 +298,7 @@ export default function AcademicYears() {
                       </CardTitle>
                       <CardDescription className="mt-1">
                         {formatDate(year.start_date)} - {formatDate(year.end_date)}
+                        {' · '}HK1 {termRangeLabel(1, year)} · HK2 {termRangeLabel(2, year)}
                       </CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

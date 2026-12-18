@@ -98,6 +98,8 @@ hồ sơ cá nhân (`/profile`); tài liệu (danh sách, giữ tên file); xóa
 
 **Cài đặt (đã rà soát):** chỉ còn 'Giờ sinh hoạt' chung cho toàn xứ đoàn (bảng 1 dòng `parish_settings`, migration 016; staff đọc, admin sửa; hook `useParishSettings`/`useSessionTimeLabel`). Điểm danh và Chi tiết chi đoàn hiện giờ này; cột `classes.schedule` không còn dùng. Đã bỏ dialog import khởi tạo niên khóa (thiếu ngành, dò tên lớp gần đúng, bỏ qua kiểm tra niên khóa) và dòng 'Supabase Auth'. `/install`: bỏ dòng 'thông báo (sắp có)', trang đăng nhập có link 'Cài đặt ứng dụng lên điện thoại'. Menu Giáo lý viên mở cho mọi staff (GLV chỉ xem).
 
+**Học kỳ:** ngày bắt đầu/kết thúc HK1 và HK2 đặt riêng cho từng niên khóa (4 cột `term1_start/term1_end/term2_start/term2_end` trên `academic_years`, migration 017) trong hộp thoại Niên khóa; mặc định HK1 = đầu niên khóa → 31/12, HK2 = 1/1 → cuối niên khóa. Logic ở `src/lib/terms.ts`; dùng cho tab mặc định ở Điểm số và bộ lọc học kỳ ở Báo cáo. Ngày ngoài hai học kỳ chỉ tính vào Cả năm.
+
 **Chưa rà soát:** đã rà soát hết các module chính.
 
 **Giao diện (nhánh `ui-ux-design-system`):** đã chuẩn hóa toàn app theo giao diện cam hổ phách chủ dự án duyệt (sidebar sáng, tiêu đề trang trong nội dung, component dùng chung ở `src/components/common/`). Quy tắc: `.kiro/steering/design-system.md`. Nhánh `ui-contrast-a` (tách từ `ui-ux-design-system`): sửa tương phản toàn app theo WCAG AA (cam đậm #B84F08, navy #2B3990 cho link/focus, chữ phụ #5B5650), logo xứ đoàn ở sidebar, trang đăng nhập và icon PWA. Ưu tiên máy tính; tối ưu điện thoại để đợt sau. Có tài khoản admin thử nghiệm để tự chụp màn hình kiểm tra (chủ dự án cấp, không ghi mật khẩu vào repo).
