@@ -7,7 +7,7 @@
 - Token ở `:root` trong `src/index.css`. Chỉ dùng token, không dùng màu Tailwind thô (`bg-pink-100`, `text-blue-800`...).
 - **Tương phản bắt buộc:** mọi cặp chữ/nền đạt tối thiểu 4.5:1 (WCAG AA). Đổi token thì đo lại (công thức WCAG/WebAIM).
 - `primary` (cam hổ phách đậm `#B84F08`, hover `primary-hover` `#9C4106`, đậm hơn chứ không nhạt hơn): nút chính, icon mục menu đang chọn. Chữ trắng trên nền này đạt 5:1. Nút dùng `hover:bg-primary-hover`, không dùng `hover:bg-primary/90`.
-- `link` / `ring` (navy `#2B3990` lấy từ chữ trên logo): màu chữ link (`text-link`) và viền focus bàn phím (3px, cách 2px; có sẵn trong component gốc và `:focus-visible` toàn cục).
+- `link` / `ring` (navy `#2B3990` lấy từ chữ trên logo): màu chữ link (`text-link`) và viền focus bàn phím (3px, cách 2px; có sẵn trong component gốc và `:focus-visible` toàn cục). Riêng ô nhập (input, select, textarea): viền cam `primary` + quầng cam mờ 3px (`ring-primary/20`), không cách, không dùng navy.
 - `secondary` (cam rất nhạt) + `secondary-foreground` (nâu cam đậm): nền mục đang chọn, ô biểu tượng, nút phụ, nhãn brand, liên kết chữ.
 - `accent` là màu hover nhạt của shadcn (ghost, outline, menu). Không dùng `accent` để tô chữ hay nền nổi bật.
 - `muted` / `muted-foreground` (xám nâu `#5B5650`, 7:1 trên nền kem): nền phụ, chữ phụ.

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { normalizeForSearch } from '@/lib/search';
+import { branchRank } from '@/lib/branches';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FilterBar } from '@/components/common/FilterBar';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -87,17 +88,38 @@ export default function Materials() {
   const canDeleteMaterial = (material: LearningMaterial) =>
     userRole === 'admin' || (!!user && material.uploaded_by === user.id);
 
+  // Branch filter: 'all', 'chung' (materials for everyone) or a branch name. Names, not ids,
+  // so materials from earlier years still match their branch.
+  const [selectedBranch, setSelectedBranch] = useState<string>('all');
+  const branchNameByClassId = useMemo(
+    () => new Map((targetClasses ?? []).map(cls => [cls.id, cls.branch_name])),
+    [targetClasses],
+  );
+  const branchNames = useMemo(
+    () => [...new Set((branches ?? []).map(branch => branch.name))].sort((a, b) => branchRank(a) - branchRank(b)),
+    [branches],
+  );
+  const filterClasses = selectedBranch === 'all'
+    ? viewableClasses
+    : viewableClasses.filter(cls => branchNameByClassId.get(cls.id) === selectedBranch);
+
   const [selectedClass, setSelectedClass] = useState<string>('all');
   const { data: allMaterials, isLoading: materialsLoading } = useLearningMaterials(selectedClass);
   // Search by title, description or file name, ignoring accents.
   const [searchQuery, setSearchQuery] = useState('');
   const materials = useMemo(() => {
     const query = normalizeForSearch(searchQuery);
-    if (!query) return allMaterials;
-    return (allMaterials ?? []).filter(material =>
-      normalizeForSearch([material.title, material.description, material.file_name].filter(Boolean).join(' ')).includes(query),
-    );
-  }, [allMaterials, searchQuery]);
+    return (allMaterials ?? []).filter(material => {
+      if (selectedBranch === 'chung') {
+        if (material.branch_id || material.class_id) return false;
+      } else if (selectedBranch !== 'all') {
+        const name = material.branches?.name ?? (material.class_id ? branchNameByClassId.get(material.class_id) : null);
+        if (name !== selectedBranch) return false;
+      }
+      return !query || normalizeForSearch([material.title, material.description, material.file_name].filter(Boolean).join(' ')).includes(query);
+    });
+  }, [allMaterials, searchQuery, selectedBranch, branchNameByClassId]);
+  const isFiltering = !!searchQuery.trim() || selectedBranch !== 'all';
   const uploadMutation = useUploadMaterial();
   const deleteMutation = useDeleteMaterial();
   
@@ -231,13 +253,25 @@ export default function Materials() {
         <FilterBar>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-wrap items-center gap-4">
-              <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="w-full sm:w-[180px]">
+              <Select value={selectedBranch} onValueChange={value => { setSelectedBranch(value); setSelectedClass('all'); }}>
+                <SelectTrigger className="w-full sm:w-[180px]" aria-label="Lọc theo ngành">
+                  <SelectValue placeholder="Tất cả ngành" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả ngành</SelectItem>
+                  {branchNames.map(name => (
+                    <SelectItem key={name} value={name}>{name}</SelectItem>
+                  ))}
+                  <SelectItem value="chung">Chung</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={selectedClass} onValueChange={setSelectedClass} disabled={selectedBranch === 'chung'}>
+                <SelectTrigger className="w-full sm:w-[180px]" aria-label="Lọc theo lớp">
                   <SelectValue placeholder="Chọn lớp" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả lớp</SelectItem>
-                  {viewableClasses.map(cls => (
+                  {filterClasses.map(cls => (
                     <SelectItem key={cls.id} value={cls.id}>
                       {cls.name}
                     </SelectItem>
@@ -503,12 +537,12 @@ export default function Materials() {
               })}
             </ul>
           </Card>
-        ) : searchQuery.trim() && (allMaterials?.length ?? 0) > 0 ? (
+        ) : isFiltering && (allMaterials?.length ?? 0) > 0 ? (
           <Card variant="elevated" className="p-6">
             <EmptyState
               icon={Search}
               title="Không tìm thấy tài liệu"
-              description='Thử tìm bằng từ khác, hoặc chọn "Tất cả lớp".'
+              description='Thử từ khóa khác, hoặc chọn "Tất cả ngành" và "Tất cả lớp".'
             />
           </Card>
         ) : (
