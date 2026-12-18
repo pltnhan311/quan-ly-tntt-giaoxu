@@ -20,7 +20,7 @@
 
 ## Bố cục
 
-- `AppShell`: sidebar sáng 240px (thu gọn 80px), header dính 64px với đường dẫn "Nhóm › Trang", nội dung `max-w-6xl`.
+- `AppShell`: sidebar dùng component Sidebar của shadcn (`src/components/layout/AppSidebar.tsx`), sáng, rộng 240px, thu gọn còn icon có tooltip (nút ở header hoặc Ctrl/Cmd+B), trên điện thoại mở dạng sheet, header dính 64px với đường dẫn "Nhóm › Trang", nội dung `max-w-6xl`.
 - Mỗi trang bọc trong `<MainLayout title subtitle actions>`; tiêu đề trang do `PageHeader` hiển thị. Tiêu đề trang trùng tên trên menu.
 - Thanh tìm kiếm/lọc và nút đi kèm (Thêm, Import) nằm trong một card phía trên bảng.
 - Khoảng cách giữa các khối: `space-y-6` / `gap-6` (thẻ số `gap-4`).

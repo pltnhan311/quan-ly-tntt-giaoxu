@@ -1,10 +1,9 @@
 import { createContext, Suspense, useContext, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import { Sidebar } from './Sidebar';
+import { AppSidebar } from './AppSidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Header } from './Header';
-import { MobileMenu } from './MobileMenu';
-import { cn } from '@/lib/utils';
 
 interface PageMeta {
   title: string;
@@ -26,26 +25,23 @@ export function usePageMeta() {
 // and the menu is never torn down and rebuilt.
 export function AppShell() {
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [meta, setMeta] = useState<PageMeta>({ title: '' });
 
   const contextValue = useMemo(() => ({ setMeta }), []);
 
   return (
     <PageMetaContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-background">
+      <SidebarProvider style={{ '--sidebar-width': '15rem' } as React.CSSProperties}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
           Bỏ qua đến nội dung chính
         </a>
-        <Sidebar collapsed={sidebarCollapsed} onCollapseChange={setSidebarCollapsed} />
-        <MobileMenu open={mobileMenuOpen} onOpenChange={setMobileMenuOpen} />
-        <div className={cn('transition-[padding] duration-200', sidebarCollapsed ? 'md:pl-20' : 'md:pl-60')}>
-          <Header title={meta.title} onMenuClick={() => setMobileMenuOpen(true)} />
-          <main id="main-content" className="px-4 py-8 sm:px-6 lg:px-10">
+        <AppSidebar />
+        <SidebarInset>
+          <Header title={meta.title} />
+          <div id="main-content" className="px-4 py-8 sm:px-6 lg:px-10">
             <div className="mx-auto w-full max-w-6xl">
               <Suspense
                 fallback={
@@ -60,9 +56,9 @@ export function AppShell() {
                 </div>
               </Suspense>
             </div>
-          </main>
-        </div>
-      </div>
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
     </PageMetaContext.Provider>
   );
 }
