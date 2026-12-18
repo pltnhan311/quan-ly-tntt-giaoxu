@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { navigationGroups } from './navigation';
+import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
   title: string;
@@ -27,6 +28,9 @@ export function Header({ title }: HeaderProps) {
         )}
         <span className="truncate font-medium text-foreground">{title}</span>
       </nav>
+      <div className="ml-auto">
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

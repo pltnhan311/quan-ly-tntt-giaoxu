@@ -73,46 +73,65 @@
     --shadow-xl: 0 4px 8px 0 hsl(24 30% 20% / 0.05), 0 24px 48px -20px hsl(24 30% 20% / 0.22);
     --shadow-gold: 0 6px 16px -8px hsl(24 92% 38% / 0.45);
   }
+  /* Warm dark (option A): brown-black surfaces, brighter amber. Every text pair reaches WCAG AA. */
   .dark {
-    --primary: 38 85% 55%;
-    --primary-foreground: 28 70% 16%;
+    --primary: 30 88% 56%;
+    --primary-hover: 32 90% 63%;
+    --primary-foreground: 24 60% 9%;
     --hero-foreground: 38 33% 97%;
 
-    --background: 222 40% 9%;
-    --foreground: 38 33% 95%;
+    --background: 24 12% 16%;
+    --foreground: 36 25% 92%;
 
-    --card: 222 32% 14%;
-    --card-foreground: 38 33% 95%;
+    --card: 24 11% 20%;
+    --card-foreground: 36 25% 92%;
 
-    --popover: 222 32% 14%;
-    --popover-foreground: 38 33% 95%;
+    --popover: 24 11% 22%;
+    --popover-foreground: 36 25% 92%;
 
-    --secondary: 222 27% 20%;
-    --secondary-foreground: 38 33% 90%;
+    --secondary: 28 34% 25%;
+    --secondary-foreground: 34 90% 74%;
 
-    --muted: 222 27% 18%;
-    --muted-foreground: 38 20% 68%;
+    --muted: 24 9% 24%;
+    --muted-foreground: 33 10% 74%;
 
-    --accent: 22 72% 57%;
-    --accent-foreground: 0 0% 100%;
-    --gold: 39 76% 56%;
-    --gold-foreground: 28 70% 16%;
+    --accent: 28 28% 25%;
+    --accent-foreground: 34 90% 76%;
+    --gold: 42 90% 58%;
+    --gold-foreground: 30 60% 10%;
 
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 100%;
+    /* Status colors are light enough to be read as text; buttons on them use dark text. */
+    --destructive: 4 90% 75%;
+    --destructive-foreground: 4 60% 10%;
+    --success: 150 45% 60%;
+    --success-foreground: 150 60% 8%;
+    --warning: 43 90% 55%;
+    --warning-foreground: 43 90% 68%;
+    --info: 210 85% 73%;
+    --info-foreground: 210 60% 10%;
 
-    --border: 222 24% 25%;
-    --input: 222 24% 25%;
-    --ring: 38 85% 55%;
+    --border: 24 9% 28%;
+    --input: 24 9% 35%;
+    /* The logo navy is too dark here: a light periwinkle of the same hue. */
+    --link: 228 90% 82%;
+    --ring: 228 90% 82%;
 
-    --sidebar-background: 222 47% 7%;
-    --sidebar-foreground: 38 33% 95%;
-    --sidebar-primary: 39 76% 56%;
-    --sidebar-primary-foreground: 28 70% 16%;
-    --sidebar-accent: 215 32% 15%;
-    --sidebar-accent-foreground: 38 33% 95%;
-    --sidebar-border: 215 24% 19%;
-    --sidebar-ring: 39 76% 56%;
+    --sidebar-background: 24 11% 18%;
+    --sidebar-foreground: 36 25% 92%;
+    --sidebar-primary: 30 88% 56%;
+    --sidebar-primary-foreground: 24 60% 9%;
+    --sidebar-accent: 28 34% 25%;
+    --sidebar-accent-foreground: 34 90% 74%;
+    --sidebar-border: 24 9% 26%;
+    --sidebar-ring: 228 90% 82%;
+
+    /* Shadows barely show on dark surfaces; borders carry the edges. */
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+    --shadow-md: 0 1px 2px 0 hsl(0 0% 0% / 0.3), 0 6px 16px -8px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 2px 4px 0 hsl(0 0% 0% / 0.3), 0 14px 32px -14px hsl(0 0% 0% / 0.6);
+    --shadow-xl: 0 4px 8px 0 hsl(0 0% 0% / 0.3), 0 24px 48px -20px hsl(0 0% 0% / 0.7);
+    --shadow-gold: 0 6px 16px -8px hsl(30 88% 56% / 0.35);
+    color-scheme: dark;
   }
 }
 

@@ -400,7 +400,7 @@ export default function AcademicYears() {
                                       value={branch.leader_catechist_id || 'none'}
                                       onValueChange={(val) => handleAssignLeader(branch.id, val === 'none' ? null : val)}
                                     >
-                                      <SelectTrigger className="h-7 text-xs border-0 bg-white/50 px-2">
+                                      <SelectTrigger className="h-7 text-xs border-0 bg-card/60 px-2">
                                         <SelectValue placeholder="Chọn trưởng ngành..." />
                                       </SelectTrigger>
                                       <SelectContent>

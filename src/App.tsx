@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppShell } from "@/components/layout/AppShell";
+import { ThemeProvider } from "next-themes";
 
 import Auth from "./pages/Auth";
 const Install = lazy(() => import("./pages/Install"));
@@ -94,6 +95,8 @@ function AppRoutes() {
 }
 
 const App = () => (
+  // Light by default; the user can pick dark or follow the device (header toggle).
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange storageKey="tntt-theme">
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
@@ -106,6 +109,7 @@ const App = () => (
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;

@@ -54,3 +54,10 @@
 ## Kiểm tra khi sửa giao diện
 
 `npx tsc -p tsconfig.app.json --noEmit`, `npx eslint <file>`, `npm run build`, rồi chụp màn hình 1440×900 bằng Edge ẩn để tự soát trước khi đưa chủ dự án xem.
+
+## Chế độ tối
+
+- Tông tối ấm (tông 2 đã duyệt): nền nâu than `#2E2824`, card `#38322D`, cam sáng hơn bản ngày, chữ trên nút cam/đỏ/xanh là màu tối. Token nằm trong khối `.dark` của `src/index.css`; mọi cặp chữ đạt WCAG AA.
+- Nút đổi giao diện ở header (`ThemeToggle`): Sáng / Tối / Theo máy, mặc định Sáng, lưu ở localStorage `tntt-theme` (next-themes, class `dark` trên `<html>`).
+- Chỉ dùng token (`bg-card`, `text-muted-foreground`...), không viết cứng `bg-white`/`text-black`. Màu riêng (như badge ngành trong `src/lib/branches.ts`) phải có kèm biến thể `dark:`.
+- Link và viền focus bàn phím ở chế độ tối là xanh tím nhạt (navy của logo quá tối trên nền tối).
