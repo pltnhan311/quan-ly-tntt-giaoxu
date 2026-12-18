@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { normalizeForSearch } from '@/lib/search';
 import { branchRank } from '@/lib/branches';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -103,7 +104,9 @@ export default function Materials() {
     ? viewableClasses
     : viewableClasses.filter(cls => branchNameByClassId.get(cls.id) === selectedBranch);
 
-  const [selectedClass, setSelectedClass] = useState<string>('all');
+  // Links from the class page pass ?classId=.
+  const [searchParams] = useSearchParams();
+  const [selectedClass, setSelectedClass] = useState<string>(() => searchParams.get('classId') || 'all');
   const { data: allMaterials, isLoading: materialsLoading } = useLearningMaterials(selectedClass);
   // Search by title, description or file name, ignoring accents.
   const [searchQuery, setSearchQuery] = useState('');

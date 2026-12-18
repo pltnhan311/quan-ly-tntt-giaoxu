@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { currentTermOf } from '@/lib/terms';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -60,7 +61,9 @@ export default function Scores() {
   const { user, userRole } = useAuth();
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const [selectedClass, setSelectedClass] = useSelectedClass(classes);
+  // Links from the class page pass ?classId=, which wins over the remembered class.
+  const [searchParams] = useSearchParams();
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes, { initial: searchParams.get('classId') || '' });
   const { data: activeYear } = useActiveAcademicYear();
   const [tab, setTabState] = useState<Tab>(() => String(currentTermOf(null)) as Tab);
   const [tabTouched, setTabTouched] = useState(false);

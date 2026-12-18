@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useSelectedClass } from '@/hooks/useSelectedClass';
 import { SundayPicker } from '@/components/attendance/SundayPicker';
 import { latestSunday, toISODate } from '@/lib/sundays';
@@ -114,7 +115,9 @@ export default function Attendance() {
   const queryClient = useQueryClient();
   const { data: myProfile } = useMyProfile(user?.id);
   const { data: classes, isLoading: classesLoading } = useClasses();
-  const [selectedClass, setSelectedClass] = useSelectedClass(classes);
+  // Links from the class page pass ?classId=, which wins over the remembered class.
+  const [searchParams] = useSearchParams();
+  const [selectedClass, setSelectedClass] = useSelectedClass(classes, { initial: searchParams.get('classId') || '' });
   const [selectedDate, setSelectedDate] = useState<string>(() => toISODate(latestSunday()));
 
   const [isEditing, setIsEditing] = useState(false);
