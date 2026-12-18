@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
+import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils';
 import { branchColor } from '@/lib/branches';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
@@ -225,159 +227,161 @@ export default function Classes() {
       subtitle="Tạo và quản lý các chi đoàn trong từng ngành"
     >
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <Select value={selectedYearFilter} onValueChange={(v) => { setYearChoice(v); setSelectedBranchFilter('all'); }}>
-              <SelectTrigger className="w-full sm:w-[160px]">
-                <SelectValue placeholder="Tất cả niên khóa" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả niên khóa</SelectItem>
-                {(academicYears || []).map(year => (
-                  <SelectItem key={year.id} value={year.id}>
-                    {year.name} {year.is_active && '✓'}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter} disabled={selectedYearFilter === 'all'}>
-              <SelectTrigger className="w-full sm:w-[160px]">
-                <SelectValue placeholder="Tất cả ngành" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả ngành</SelectItem>
-                {(filterBranches || []).map(branch => (
-                  <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-muted-foreground text-sm self-center">
-              {filteredClasses.length} chi đoàn
-            </p>
-          </div>
-          {userRole === 'admin' && (
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button  disabled={!academicYears || academicYears.length === 0}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Tạo lớp mới
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader>
-                  <DialogTitle>Tạo lớp mới</DialogTitle>
-                  <DialogDescription>
-                    Điền thông tin để tạo lớp học mới trong niên khóa.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="academicYear">Niên khóa *</Label>
-                    <Select
-                      value={newClass.academic_year_id}
-                      onValueChange={(value) => {
-                        setNewClass({ ...newClass, academic_year_id: value, branch_id: '', name: '' });
-                        setUseCustomName(false);
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Chọn niên khóa" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(academicYears || []).map(year => (
-                          <SelectItem key={year.id} value={year.id}>
-                            {year.name} {year.is_active && '(Đang hoạt động)'}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {newClass.academic_year_id && (
+        {/* Filters */}
+        <FilterBar>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              <Select value={selectedYearFilter} onValueChange={(v) => { setYearChoice(v); setSelectedBranchFilter('all'); }}>
+                <SelectTrigger className="w-full sm:w-[160px]">
+                  <SelectValue placeholder="Tất cả niên khóa" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả niên khóa</SelectItem>
+                  {(academicYears || []).map(year => (
+                    <SelectItem key={year.id} value={year.id}>
+                      {year.name} {year.is_active && '✓'}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter} disabled={selectedYearFilter === 'all'}>
+                <SelectTrigger className="w-full sm:w-[160px]">
+                  <SelectValue placeholder="Tất cả ngành" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả ngành</SelectItem>
+                  {(filterBranches || []).map(branch => (
+                    <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-muted-foreground text-sm self-center">
+                {filteredClasses.length} chi đoàn
+              </p>
+            </div>
+            {userRole === 'admin' && (
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button  disabled={!academicYears || academicYears.length === 0}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Tạo lớp mới
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px]">
+                  <DialogHeader>
+                    <DialogTitle>Tạo lớp mới</DialogTitle>
+                    <DialogDescription>
+                      Điền thông tin để tạo lớp học mới trong niên khóa.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label htmlFor="branchId">Ngành</Label>
+                      <Label htmlFor="academicYear">Niên khóa *</Label>
                       <Select
-                        value={newClass.branch_id || 'none'}
-                        onValueChange={handleBranchChange}
+                        value={newClass.academic_year_id}
+                        onValueChange={(value) => {
+                          setNewClass({ ...newClass, academic_year_id: value, branch_id: '', name: '' });
+                          setUseCustomName(false);
+                        }}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Chọn ngành (tuỳ chọn)" />
+                          <SelectValue placeholder="Chọn niên khóa" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none">— Không thuộc ngành nào —</SelectItem>
-                          {(branches || []).map(branch => (
-                            <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                          {(academicYears || []).map(year => (
+                            <SelectItem key={year.id} value={year.id}>
+                              {year.name} {year.is_active && '(Đang hoạt động)'}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
-                  )}
-                  <div className="space-y-2">
-                    <Label htmlFor="className">Tên chi đoàn *</Label>
-                    {classOptions.length > 0 ? (
+                    {newClass.academic_year_id && (
                       <div className="space-y-2">
+                        <Label htmlFor="branchId">Ngành</Label>
                         <Select
-                          value={useCustomName ? 'custom' : newClass.name}
-                          onValueChange={(val) => {
-                            if (val === 'custom') {
-                              setUseCustomName(true);
-                              setNewClass({ ...newClass, name: '' });
-                            } else {
-                              setUseCustomName(false);
-                              setNewClass({ ...newClass, name: val });
-                            }
-                          }}
+                          value={newClass.branch_id || 'none'}
+                          onValueChange={handleBranchChange}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Chọn tên chi đoàn từ danh sách" />
+                            <SelectValue placeholder="Chọn ngành (tuỳ chọn)" />
                           </SelectTrigger>
                           <SelectContent>
-                            {classOptions.map(opt => (
-                              <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                            <SelectItem value="none">— Không thuộc ngành nào —</SelectItem>
+                            {(branches || []).map(branch => (
+                              <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
                             ))}
-                            <SelectItem value="custom">— Tên khác (tự nhập) —</SelectItem>
                           </SelectContent>
                         </Select>
-                        {useCustomName && (
-                          <Input
-                            id="className"
-                            placeholder="Nhập tên chi đoàn tự chọn"
-                            value={newClass.name}
-                            onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
-                          />
-                        )}
                       </div>
-                    ) : (
-                      <Input
-                        id="className"
-                        placeholder="VD: CHI ĐOÀN ANRÊ – CHIÊN A"
-                        value={newClass.name}
-                        onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
-                      />
                     )}
+                    <div className="space-y-2">
+                      <Label htmlFor="className">Tên chi đoàn *</Label>
+                      {classOptions.length > 0 ? (
+                        <div className="space-y-2">
+                          <Select
+                            value={useCustomName ? 'custom' : newClass.name}
+                            onValueChange={(val) => {
+                              if (val === 'custom') {
+                                setUseCustomName(true);
+                                setNewClass({ ...newClass, name: '' });
+                              } else {
+                                setUseCustomName(false);
+                                setNewClass({ ...newClass, name: val });
+                              }
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Chọn tên chi đoàn từ danh sách" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {classOptions.map(opt => (
+                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                              ))}
+                              <SelectItem value="custom">— Tên khác (tự nhập) —</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {useCustomName && (
+                            <Input
+                              id="className"
+                              placeholder="Nhập tên chi đoàn tự chọn"
+                              value={newClass.name}
+                              onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <Input
+                          id="className"
+                          placeholder="VD: CHI ĐOÀN ANRÊ – CHIÊN A"
+                          value={newClass.name}
+                          onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
+                        />
+                      )}
+                    </div>
+
+
                   </div>
-
-
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-                    Hủy
-                  </Button>
-                  <Button onClick={handleCreateClass} disabled={createClass.isPending}>
-                    {createClass.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Đang tạo...
-                      </>
-                    ) : (
-                      'Tạo chi đoàn'
-                    )}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                      Hủy
+                    </Button>
+                    <Button onClick={handleCreateClass} disabled={createClass.isPending}>
+                      {createClass.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Đang tạo...
+                        </>
+                      ) : (
+                        'Tạo chi đoàn'
+                      )}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+        </FilterBar>
 
         {/* Edit Class Dialog */}
         <Dialog
@@ -702,22 +706,20 @@ export default function Classes() {
             })}
           </div>
         ) : (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Chưa có lớp học nào</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
-                {!academicYears || academicYears.length === 0 
-                  ? 'Hãy tạo niên khóa trước khi tạo lớp học'
-                  : 'Bắt đầu bằng việc tạo lớp học đầu tiên'}
-              </p>
-              {academicYears && academicYears.length > 0 && (
-                <Button onClick={() => setIsDialogOpen(true)}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Tạo lớp đầu tiên
-                </Button>
-              )}
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={Database}
+              title="Chưa có lớp học nào"
+              description={!academicYears || academicYears.length === 0 ? 'Hãy tạo niên khóa trước khi tạo lớp học' : 'Bắt đầu bằng việc tạo lớp học đầu tiên'}
+              action={
+                academicYears && academicYears.length > 0 ? (
+                  <Button onClick={() => setIsDialogOpen(true)}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Tạo lớp đầu tiên
+                  </Button>
+                ) : undefined
+              }
+            />
           </Card>
         )}
       </div>

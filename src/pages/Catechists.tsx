@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
 import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
@@ -233,8 +234,7 @@ export default function Catechists() {
             />
           ))}        </div>
         {/* Filters */}
-        <Card variant="flat" className="border-border/80 bg-card/80">
-          <CardContent className="pt-6">
+        <FilterBar>
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="relative min-w-0 flex-1 xl:max-w-sm">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -356,8 +356,7 @@ export default function Catechists() {
                 </div>
               )}
             </div>
-          </CardContent>
-        </Card>
+        </FilterBar>
 
         {/* Results count */}
         <div className="flex flex-wrap items-center justify-between gap-3">

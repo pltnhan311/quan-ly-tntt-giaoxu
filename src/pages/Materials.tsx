@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { normalizeForSearch } from '@/lib/search';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
+import { EmptyState } from '@/components/common/EmptyState';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -225,195 +227,197 @@ export default function Materials() {
       subtitle="Upload và quản lý tài liệu học tập"
     >
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap items-center gap-4">
-            <Select value={selectedClass} onValueChange={setSelectedClass}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Chọn lớp" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả lớp</SelectItem>
-                {viewableClasses.map(cls => (
-                  <SelectItem key={cls.id} value={cls.id}>
-                    {cls.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="relative w-full sm:w-[260px]">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input
-                type="search"
-                aria-label="Tìm tài liệu"
-                placeholder="Tìm theo tên tài liệu..."
-                value={searchQuery}
-                onChange={event => setSearchQuery(event.target.value)}
-                className="pl-10"
-              />
+        {/* Filters */}
+        <FilterBar>
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-wrap items-center gap-4">
+              <Select value={selectedClass} onValueChange={setSelectedClass}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Chọn lớp" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả lớp</SelectItem>
+                  {viewableClasses.map(cls => (
+                    <SelectItem key={cls.id} value={cls.id}>
+                      {cls.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="relative w-full sm:w-[260px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Input
+                  type="search"
+                  aria-label="Tìm tài liệu"
+                  placeholder="Tìm theo tên tài liệu..."
+                  value={searchQuery}
+                  onChange={event => setSearchQuery(event.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {materials?.length || 0} tài liệu
+              </p>
             </div>
-            <p className="text-muted-foreground">
-              {materials?.length || 0} tài liệu
-            </p>
-          </div>
-          {(userRole === 'admin' || userRole === 'glv' || userRole === 'truong_nganh') && (
-            <Dialog open={isDialogOpen} onOpenChange={(open) => {
-              setIsDialogOpen(open);
-              if (!open) resetForm();
-            }}>
-              <DialogTrigger asChild>
-                <Button >
-                  <Upload className="mr-2 h-4 w-4" />
-                  Upload tài liệu
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader>
-                  <DialogTitle>Upload tài liệu mới</DialogTitle>
-                  <DialogDescription>
-                    Upload file PDF hoặc Word (DOCX) giáo án cho lớp học.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">Tiêu đề *</Label>
-                    <Input
-                      id="title"
-                      placeholder="VD: Bài 4: Mười Điều Răn"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                    />
-                  </div>
-                  {/* Upload scope */}
-                  {userRole && (
+            {(userRole === 'admin' || userRole === 'glv' || userRole === 'truong_nganh') && (
+              <Dialog open={isDialogOpen} onOpenChange={(open) => {
+                setIsDialogOpen(open);
+                if (!open) resetForm();
+              }}>
+                <DialogTrigger asChild>
+                  <Button >
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload tài liệu
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px]">
+                  <DialogHeader>
+                    <DialogTitle>Upload tài liệu mới</DialogTitle>
+                    <DialogDescription>
+                      Upload file PDF hoặc Word (DOCX) giáo án cho lớp học.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label>Phạm vi tài liệu *</Label>
-                      <Select value={uploadScope} onValueChange={(v: any) => { setUploadScope(v); setClassId(''); setBranchId(''); }}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="chung">Chung (toàn giáo xứ)</SelectItem>
-                          <SelectItem value="branch">Theo Ngành</SelectItem>
-                          {uploadableClasses.length > 0 && <SelectItem value="class">Theo Chi đoàn</SelectItem>}
-                        </SelectContent>
-                      </Select>
+                      <Label htmlFor="title">Tiêu đề *</Label>
+                      <Input
+                        id="title"
+                        placeholder="VD: Bài 4: Mười Điều Răn"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                      />
                     </div>
-                  )}
-                  {uploadScope === 'branch' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="branchIdUpload">Ngành *</Label>
-                      <Select value={branchId} onValueChange={setBranchId}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Chọn ngành" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(branches || []).map(branch => (
-                              <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                    </div>
-                  )}
-                  {uploadScope === 'class' && (
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* Upload scope */}
+                    {userRole && (
                       <div className="space-y-2">
-                        <Label htmlFor="classId">Chi đoàn *</Label>
-                        <Select value={classId} onValueChange={setClassId}>
+                        <Label>Phạm vi tài liệu *</Label>
+                        <Select value={uploadScope} onValueChange={(v: any) => { setUploadScope(v); setClassId(''); setBranchId(''); }}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Chọn chi đoàn" />
+                            <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {uploadableClasses.map(cls => (
-                              <SelectItem key={cls.id} value={cls.id}>
-                                {cls.branch_name ? cls.name + ' - ' + cls.branch_name : cls.name}
-                              </SelectItem>
-                            ))}
+                            <SelectItem value="chung">Chung (toàn giáo xứ)</SelectItem>
+                            <SelectItem value="branch">Theo Ngành</SelectItem>
+                            {uploadableClasses.length > 0 && <SelectItem value="class">Theo Chi đoàn</SelectItem>}
                           </SelectContent>
                         </Select>
                       </div>
+                    )}
+                    {uploadScope === 'branch' && (
                       <div className="space-y-2">
-                        <Label htmlFor="week">Tuần</Label>
-                        <Input
-                          id="week"
-                          type="number"
-                          min="1"
-                          placeholder="VD: 4"
-                          value={week}
-                          onChange={(e) => setWeek(e.target.value)}
-                        />
+                        <Label htmlFor="branchIdUpload">Ngành *</Label>
+                        <Select value={branchId} onValueChange={setBranchId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Chọn ngành" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(branches || []).map(branch => (
+                                <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                       </div>
-                    </div>
-                  )}
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Mô tả</Label>
-                    <Textarea
-                      id="description"
-                      placeholder="Mô tả nội dung tài liệu..."
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>File tài liệu *</Label>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
-                      onChange={handleFileSelect}
-                      className="hidden"
-                    />
-                    <div 
-                      onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
-                    >
-                      {selectedFile ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-medium">{selectedFile.name}</span>
-                          <span className="text-xs text-muted-foreground">
-                            ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
-                          </span>
+                    )}
+                    {uploadScope === 'class' && (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="classId">Chi đoàn *</Label>
+                          <Select value={classId} onValueChange={setClassId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Chọn chi đoàn" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {uploadableClasses.map(cls => (
+                                <SelectItem key={cls.id} value={cls.id}>
+                                  {cls.branch_name ? cls.name + ' - ' + cls.branch_name : cls.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="week">Tuần</Label>
+                          <Input
+                            id="week"
+                            type="number"
+                            min="1"
+                            placeholder="VD: 4"
+                            value={week}
+                            onChange={(e) => setWeek(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Mô tả</Label>
+                      <Textarea
+                        id="description"
+                        placeholder="Mô tả nội dung tài liệu..."
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>File tài liệu *</Label>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
+                        onChange={handleFileSelect}
+                        className="hidden"
+                      />
+                      <div 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
+                      >
+                        {selectedFile ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <FileText className="h-5 w-5" />
+                            <span className="text-sm font-medium">{selectedFile.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                            <p className="text-sm text-muted-foreground">
+                              Kéo thả file PDF hoặc Word vào đây hoặc click để chọn
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Hỗ trợ file PDF và Word (DOCX), tối đa 10MB
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                      Hủy
+                    </Button>
+                    <Button 
+                      onClick={handleUpload} 
+                      disabled={uploadMutation.isPending || !title || !selectedFile}
+                    >
+                      {uploadMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Đang upload...
+                        </>
                       ) : (
                         <>
-                          <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                          <p className="text-sm text-muted-foreground">
-                            Kéo thả file PDF hoặc Word vào đây hoặc click để chọn
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Hỗ trợ file PDF và Word (DOCX), tối đa 10MB
-                          </p>
+                          <Upload className="mr-2 h-4 w-4" />
+                          Upload
                         </>
                       )}
-                    </div>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-                    Hủy
-                  </Button>
-                  <Button 
-                    onClick={handleUpload} 
-                    disabled={uploadMutation.isPending || !title || !selectedFile}
-                  >
-                    {uploadMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Đang upload...
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="mr-2 h-4 w-4" />
-                        Upload
-                      </>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+        </FilterBar>
 
         {/* Content */}
         {isLoading ? (
@@ -500,26 +504,26 @@ export default function Materials() {
             </ul>
           </Card>
         ) : searchQuery.trim() && (allMaterials?.length ?? 0) > 0 ? (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Search className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Không tìm thấy tài liệu</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Thử tìm bằng từ khác, hoặc chọn "Tất cả lớp".</p>
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={Search}
+              title="Không tìm thấy tài liệu"
+              description='Thử tìm bằng từ khác, hoặc chọn "Tất cả lớp".'
+            />
           </Card>
         ) : (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><FileText className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Chưa có tài liệu</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
-                Upload tài liệu giáo án PDF hoặc Word để chia sẻ trong đội ngũ giáo lý viên
-              </p>
-              <Button onClick={() => setIsDialogOpen(true)}>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={FileText}
+              title="Chưa có tài liệu"
+              description="Upload tài liệu giáo án PDF hoặc Word để chia sẻ trong đội ngũ giáo lý viên"
+              action={
+                <Button onClick={() => setIsDialogOpen(true)}>
                   <Plus className="mr-2 h-4 w-4" />
                   Upload tài liệu
                 </Button>
-            </CardContent>
+              }
+            />
           </Card>
         )}
       </div>

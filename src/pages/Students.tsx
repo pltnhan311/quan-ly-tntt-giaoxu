@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Pager } from '@/components/common/Pager';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
@@ -301,8 +302,7 @@ export default function Students() {
     >
       <div className="space-y-6">
         {/* Filters */}
-        <Card variant="elevated">
-          <CardContent className="p-4">
+        <FilterBar>
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex flex-1 flex-col gap-4 sm:flex-row">
                 <div className="relative min-w-0 flex-1 sm:max-w-sm">
@@ -483,8 +483,7 @@ export default function Students() {
                 )}
               </div>
             </div>
-          </CardContent>
-        </Card>
+        </FilterBar>
 
         {/* Import Dialog */}
         <ImportStudentsDialog

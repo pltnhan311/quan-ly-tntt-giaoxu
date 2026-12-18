@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/common/EmptyState';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -429,18 +430,18 @@ export default function AcademicYears() {
             })}
           </div>
         ) : (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Chưa có niên khóa nào</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
-                Bắt đầu bằng việc tạo niên khóa đầu tiên. Hệ thống sẽ tự động tạo 6 ngành!
-              </p>
-              <Button onClick={openCreateDialog}>
-                <Plus className="mr-2 h-4 w-4" />
-                Tạo niên khóa đầu tiên
-              </Button>
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={Database}
+              title="Chưa có niên khóa nào"
+              description="Bắt đầu bằng việc tạo niên khóa đầu tiên. Hệ thống sẽ tự động tạo 6 ngành!"
+              action={
+                <Button onClick={openCreateDialog}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Tạo niên khóa đầu tiên
+                </Button>
+              }
+            />
           </Card>
         )}
 

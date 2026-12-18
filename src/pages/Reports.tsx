@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
+import { EmptyState } from '@/components/common/EmptyState';
 import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -186,8 +188,7 @@ export default function Reports() {
     >
       <div className="space-y-6">
         {/* Filters */}
-        <Card variant="flat" className="border-border/80 bg-card/80">
-          <CardContent className="pt-6">
+        <FilterBar>
             <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
               <div className="flex flex-col gap-2">
                 <label htmlFor="reports-class" className="text-sm font-medium text-foreground">
@@ -233,15 +234,11 @@ export default function Reports() {
                 </div>
               )}
             </div>
-          </CardContent>
-        </Card>
+        </FilterBar>
 
         {!selectedClass ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <BarChart3 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Chọn lớp để xem báo cáo</p>
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState icon={BarChart3} title="Chọn lớp để xem báo cáo" description="Vui lòng chọn lớp học từ danh sách phía trên" />
           </Card>
         ) : isLoading ? (
           <div className="p-6"><ListSkeleton /></div>

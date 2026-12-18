@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useActiveAcademicYear } from '@/hooks/useAcademicYears';
 import { currentTermOf } from '@/lib/terms';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FilterBar } from '@/components/common/FilterBar';
+import { EmptyState } from '@/components/common/EmptyState';
 import { StatTile } from '@/components/common/StatTile';
 import { ListSkeleton } from '@/components/common/ListSkeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -221,8 +223,7 @@ export default function Scores() {
         )}
 
         {/* Selection */}
-        <Card variant="flat" className="border-border/80 bg-card/80">
-          <CardContent className="pt-6">
+        <FilterBar>
             <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
               <div className="max-w-xs flex-1 space-y-2">
                 <label htmlFor="scores-class" className="text-sm font-medium">Chọn lớp</label>
@@ -291,27 +292,26 @@ export default function Scores() {
                 </>
               )}
             </div>
-          </CardContent>
-        </Card>
+        </FilterBar>
 
         {/* Scores */}
         {!selectedClass ? (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Database className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Chọn lớp để nhập điểm</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Vui lòng chọn lớp học từ danh sách phía trên</p>
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={Database}
+              title="Chọn lớp để nhập điểm"
+              description="Vui lòng chọn lớp học từ danh sách phía trên"
+            />
           </Card>
         ) : isLoading ? (
           <div className="p-6"><ListSkeleton /></div>
         ) : classStudents.length === 0 ? (
-          <Card variant="elevated">
-            <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"><Users className="h-5 w-5" aria-hidden="true" /></div>
-              <h3 className="font-medium text-foreground">Lớp chưa có đoàn viên</h3>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">Vui lòng thêm đoàn viên vào lớp trước khi nhập điểm</p>
-            </CardContent>
+          <Card variant="elevated" className="p-6">
+            <EmptyState
+              icon={Users}
+              title="Lớp chưa có đoàn viên"
+              description="Vui lòng thêm đoàn viên vào lớp trước khi nhập điểm"
+            />
           </Card>
         ) : (
           <Card variant="elevated">

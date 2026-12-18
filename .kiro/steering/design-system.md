@@ -27,7 +27,7 @@
 
 ## Component dùng chung (`src/components/common/`)
 
-- `PageHeader`, `SectionCard` (khối có tiêu đề 16px, icon, mô tả, actions), `IconTile`, `StatTile` (thẻ số; `tone="alert"` khi cần chú ý), `Pill`, `SoftAlert`, `EmptyState`, `ListSkeleton`.
+- `PageHeader`, `SectionCard` (khối có tiêu đề 16px, icon, mô tả, actions), `IconTile`, `StatTile` (thẻ số; `tone="alert"` khi cần chú ý), `Pill`, `SoftAlert`, `EmptyState` (trang trống, đặt trong `Card variant="elevated" className="p-6"`), `ListSkeleton`, `FilterBar` (card lọc đầu trang), `Pager` (phân trang shadcn).
 - Dùng component gốc `src/components/ui/*` (shadcn) đã chỉnh sẵn; không ghi đè chiều cao, bo góc, bóng ở trang.
 
 ## Mật độ thông tin
